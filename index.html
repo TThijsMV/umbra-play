@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umbra: Draw the Dark</title>
-<meta name="description" content="Umbra: Draw the Dark is a line puzzle about light and shadow. Draw one line from the circle to the end: your line is the only thing that casts shadows. Hundreds of hand-built and generated puzzles, free in your browser.">
+<meta name="description" content="Umbra: Draw the Dark is a line puzzle about light and shadow. Draw one line from the circle to the end: your line is the only thing that casts shadows. 787 puzzles, from gentle tutorials to the final eclipse, free in your browser.">
 <meta name="theme-color" content="#0c1312">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1312'/%3E%3Cg stroke='%23ffdfa6' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='14' fill='%230e1716' stroke='%23f4f1e4' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23ffdfa6'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
@@ -418,7 +418,7 @@ const POOL = [{"name":"Eyes","group":"learn","levels":[{"w":2,"h":1,"start":[1,1
 const MODE = 'game';
 
 const LEVELS = [];
-// Progress keys: each section gets a prefix, since Learn and Puzzles chapters share names.
+// Progress keys: each section gets a prefix, since First Light and Penumbra chapters share names.
 // A set's "rev" bumps when its panels are regenerated, so old progress doesn't mark new boards solved.
 const keyOf = (s, li) => ({ learn: 'learn:', puzzles: 'puzzles:', mixed: 'mixed:', finale: 'finale:' }[s.group] || '') + (s.key || s.name) + (s.rev ? '@' + s.rev : '') + '/' + li;
 // Fill in every list a panel can have, so hand-made or half-built panels never trip the engine.
@@ -471,10 +471,10 @@ const parse = k => k.split(',').map(Number);
 
 /* ---------- symbols ---------- */
 const DIRV = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-/* Lamp, design A2: dark rays (or dark arrows for a one-way lamp), a dark ring holding the colour
+/* Lamp: dark rays (or dark arrows for a one-way lamp), a dark ring holding the colour
    code, and a disc in the lamp colour. White: one full light ring. Red/green/blue: a single arc in
    the colour's fixed position (red top, green bottom left, blue bottom right). */
-/* Relay crystal (design A, faceted hexagon). m = colours it receives (0: dormant).
+/* Relay crystal (faceted hexagon). m = colours it receives (0: dormant).
    Dormant: dark glass. Lit: filled with what arrives, dark rim and facets, and four short
    dark rays (half a lamp's eight) to show it sends the light on in four directions. */
 function crystalSVG(cx, cy, m) {
@@ -608,9 +608,9 @@ function cpoolSVG(cx, cy, m, n) {
   return s + pipsSVG(cx, cy + 14, m, 0.75);
 }
 const edgeNodes = e => e.split('|').map(t => t.split(',').map(Number));
-/* Filter, design E: posts at both ends, coloured glass, a glint, and the colour badge. */
+/* Filter: posts at both ends, coloured glass, a glint, and the colour badge. */
 /* A one-way lamp whose arrow points at this groove: its filter badge or lock plate slides along
-   the groove, out of the arrow's way (user choice A). */
+   the groove, out of the arrow's way. */
 const SLIDE = 26;
 // Slide toward the groove's far end, unless that end is on the outer border; then the other way.
 function slideFor(e) {
@@ -817,7 +817,7 @@ function check() {
   if (!bad.length) {
     state = 'win';
     svg.classList.add('win-pulse');
-    if (editing) { setMsg(playtest ? 'Solved. The light falls exactly where it should. (Back to editing restores your answer line.)' : 'This line satisfies every clue. Save stores it as the answer.', 'win'); update(); return; }
+    
     solved.add(LEVELS[idx].key); save();
     setMsg(idx < LEVELS.length - 1 ? 'Solved. The light falls exactly where it should.' : 'Solved, and that was the last panel. Well played.', 'win');
     renderSets();
@@ -900,7 +900,7 @@ function rulesFor(Lv) {
   if (Lv.rivals.length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + lampSVG(50, 50, 'W', null, true)), '<b>Rivals</b>: lamps joined by a dotted thread must not light each other.']);
   if (Lv.sun) r.push([mini(`<circle cx="50" cy="26" r="13" fill="#ffc861"/><path d="M30 52 L40 64 L50 52Z M50 52 L60 64 L70 52Z" fill="#ffc861"/><rect x="18" y="72" width="64" height="18" rx="3" fill="#f5dc9f"/>`), '<b>Sun</b>: shines straight in from its side along every row or column, until your line stops it. Your line on the sun\'s edge of the board blocks it too.']);
   if ((Lv.crystals || []).length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + crystalSVG(50, 50, 7)), '<b>Relay crystal</b>: has no light of its own. When light reaches it, it sends that light on in all four directions, in exactly the colours that arrived. Each lit crystal counts as one more source for brightness.']);
-  if ((Lv.lamp_dirs || []).length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + lampSVG(42, 50, 'W', null, false, [0])), '<b>Directional lamp</b>: shines only where its arrows point.']);
+  if ((Lv.lamp_dirs || []).length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + lampSVG(42, 50, 'W', null, false, [0])), '<b>One-way lamp</b>: shines only where its arrows point.']);
   if ((Lv.counters || []).length) r.push([mini(counterSVG(50, 50, 0, 2)), '<b>Shadow counter</b>: exactly that many dark cells lie in the arrow\'s direction, all the way to the edge. Lamp cells count as lit.']);
   if ((Lv.bright || []).length) r.push([mini(brightSVG(50, 50, 2)), '<b>Brightness</b>: this cell is lit by exactly that many light sources (a lamp, a sun beam or a lit crystal each count once).']);
   if ((Lv.pools || []).length) r.push([mini(poolSVG(50, 50, 4)), '<b>Shadow pool</b>: this cell is dark, and the patch of dark cells it touches (side by side, across the line too) has exactly that many cells.']);
@@ -908,7 +908,7 @@ function rulesFor(Lv) {
   if ((Lv.filters || []).length) r.push([mini(`<g transform="translate(-20 0)">${filterSVGmini()}</g>`), '<b>Filter</b>: light passing through keeps only the filter\'s colour; other light stops. Your line can\'t cross it.']);
   if ((Lv.cpools || []).length) r.push([mini(cpoolSVG(50, 50, 1, 4)), '<b>Colour pool</b>: this cell, and the patch of touching cells lit in exactly this colour, has that many cells.']);
   if ((Lv.locks || []).length) r.push([mini(`<line x1="50" y1="8" x2="50" y2="92" stroke="#2e4642" stroke-width="16" stroke-linecap="round"/><rect x="36" y="28" width="28" height="44" rx="5" fill="#3a4b47" stroke="#0e1716" stroke-width="2"/><circle cx="50" cy="48" r="9.5" fill="#4cd07a"/><circle cx="50" cy="46" r="2.8" fill="#0e1716"/><rect x="48.4" y="47" width="3.2" height="7.5" fill="#0e1716"/>`), '<b>Lock</b>: your line may pass only if a cell beside it receives the lock\'s colour (a white keyhole: any light). It shows open or shut as you draw.']);
-  if (Lv.gaps.length) r.push([mini(`<line x1="10" y1="50" x2="36" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/><line x1="64" y1="50" x2="90" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/>`), '<b>Break</b>: the line cannot cross it.']);
+  if (Lv.gaps.length) r.push([mini(`<line x1="10" y1="50" x2="36" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/><line x1="64" y1="50" x2="90" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/>`), '<b>Break</b>: your line can\'t cross it.']);
   return r.map(([g, t]) => `<div class="rule">${g}<span>${t}</span></div>`).join('');
 }
 
