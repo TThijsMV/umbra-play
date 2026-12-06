@@ -66,7 +66,6 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
 .sets{display:grid;gap:30px}
 .group{display:grid;gap:14px}
 .group h3{margin:0;font-size:22px;line-height:1.1}
-.group p{margin:-6px 0 2px;color:var(--soft);font-size:15px}
 .part{display:flex;align-items:baseline;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 /* Folding sections and parts: a chevron turns when open */
 .group>summary,.pgrp>summary{list-style:none;cursor:pointer;user-select:none}
@@ -912,10 +911,7 @@ function rulesFor(Lv) {
   return r.map(([g, t]) => `<div class="rule">${g}<span>${t}</span></div>`).join('');
 }
 
-const GROUPS = [['learn', 'First Light: Learn', 'Short tutorial sets: each one teaches a single idea, one small panel at a time.'],
-                ['puzzles', 'Penumbra', 'Half shadow: panels for each chapter, using what it taught together with everything before it.'],
-                ['mixed', 'Umbra', 'Full shadow, where the lights overlap: panels that combine several concepts, two at first, then three, then four and more.'],
-                ['finale', 'Eclipse', 'The sun goes dark. The last showdowns, with everything you have learned.']];
+const GROUPS = [['learn', 'First Light: Learn'], ['puzzles', 'Penumbra'], ['mixed', 'Umbra'], ['finale', 'Eclipse']];
 // Sections and parts fold open and closed. With no saved choice, only the section and part holding the
 // current panel are open; a choice the player makes is remembered (per browser).
 let folds = {};
@@ -931,7 +927,7 @@ function renderSets() {
       const cls = [solved.has(keyOf(s, li)) ? 'done' : '', i === idx ? 'cur' : ''].join(' ');
       return `<button class="${cls}" data-i="${i}" aria-label="${s.name} ${li + 1}">${li + 1}</button>`; }).join('')
   }</div></div>`;
-  $('sets').innerHTML = GROUPS.map(([g, name, blurb]) => {
+  $('sets').innerHTML = GROUPS.map(([g, name]) => {
     const inGroup = POOL.map((s, si) => [s, si]).filter(([s]) => (s.group || 'play') === g);
     if (!inGroup.length) return '';
     const parts = [...new Set(inGroup.map(([s]) => s.part || 0))];
@@ -943,7 +939,7 @@ function renderSets() {
       return `<details class="pgrp" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary class="part"><b>Part ${part}</b><span>${sets[0][0].partName}</span><em>${tally(count(sets.map(([s]) => s)))}</em></summary>${rows}</details>`;
     }).join('');
     const k = `g:${g}`, here = inGroup.some(([, si]) => si === cur.si);
-    return `<details class="group" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary><h3>${name}</h3><em>${tally(count(inGroup.map(([s]) => s)))}</em></summary><p>${blurb}</p>${body}</details>`;
+    return `<details class="group" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary><h3>${name}</h3><em>${tally(count(inGroup.map(([s]) => s)))}</em></summary>${body}</details>`;
   }).join('');
 }
 $('sets').addEventListener('toggle', e => {
