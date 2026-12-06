@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Umbra</title>
-<meta name="description" content="Umbra is a line puzzle about light and shadow. Draw one line from the circle to the end: your line is the only thing that casts shadows. Hundreds of hand-built and generated puzzles, free in your browser.">
+<title>Umbra: Draw the Dark</title>
+<meta name="description" content="Umbra: Draw the Dark is a line puzzle about light and shadow. Draw one line from the circle to the end: your line is the only thing that casts shadows. Hundreds of hand-built and generated puzzles, free in your browser.">
 <meta name="theme-color" content="#0c1312">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1312'/%3E%3Cg stroke='%23ffdfa6' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='14' fill='%230e1716' stroke='%23f4f1e4' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23ffdfa6'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Umbra: a puzzle of light and shadow">
+<meta property="og:title" content="Umbra: Draw the Dark">
 <meta property="og:description" content="Draw one line from the circle to the end. Your line is the only thing that casts shadows.">
 <meta property="og:url" content="https://tthijsmv.github.io/umbra-play/">
 <meta property="og:image" content="https://tthijsmv.github.io/umbra-play/preview.png">
@@ -36,6 +36,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-u
 .wrap{max-width:1180px;margin:0 auto}
 header .wrap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700;letter-spacing:.02em}
+h1 .subtitle{display:block;font-weight:500;font-size:.36em;letter-spacing:.32em;text-transform:uppercase;color:#8a5c14;margin-top:.35em}
 header p{margin:0;color:var(--soft);font-size:17px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(18px,3vw,40px);align-items:start}
 .panel{background:radial-gradient(120% 90% at 30% 10%,#1a2826 0%,var(--stone) 55%,#0a1110 100%);
@@ -105,7 +106,7 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Umbra</h1>
+  <h1>Umbra<span class="subtitle">Draw the Dark</span></h1>
   <p>Draw one line from the circle to the end. Your line is the only thing that casts shadows.</p>
 </div></header>
 

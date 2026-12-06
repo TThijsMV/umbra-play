@@ -1,4 +1,4 @@
-# Umbra
+# Umbra: Draw the Dark
 
 A puzzle of light and shadow. Draw one line from the circle to the end: your line is the only thing that casts shadows.
 
