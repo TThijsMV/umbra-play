@@ -443,11 +443,26 @@ const $ = id => document.getElementById(id);
 const svg = $('board');
 
 let idx = 0, B = null, path = [], visited = new Set(), drawing = false, state = 'idle', tip = null;
-let solved = new Set();
-try { solved = new Set(JSON.parse(localStorage.getItem('umbra-solved') || '[]')); } catch (e) {}
+/* Saved data lives under a game-specific prefix: on itch.io every browser game shares one web
+   address, so plain names like 'umbra-solved' could clash with another game called Umbra.
+   Data saved under the old names (before this prefix) is copied over once. */
+const STORE = 'umbra-draw-the-dark:';
+function loadSaved(name, fallback, ok) {
+  try {
+    let raw = localStorage.getItem(STORE + name);
+    if (raw === null) {
+      const old = localStorage.getItem('umbra-' + name);
+      if (old !== null && ok(JSON.parse(old))) { raw = old; localStorage.setItem(STORE + name, old); }
+    }
+    const v = raw === null ? fallback : JSON.parse(raw);
+    return ok(v) ? v : fallback;
+  } catch (e) { return fallback; }
+}
+const storeSaved = (name, v) => { try { localStorage.setItem(STORE + name, JSON.stringify(v)); } catch (e) {} };
+let solved = new Set(loadSaved('solved', [], v => Array.isArray(v) && v.every(k => typeof k === 'string')));
 // Move old Eyes progress (saved before Learn keys had a prefix) to its new key.
 [...solved].filter(k => k.startsWith('Eyes/')).forEach(k => { solved.delete(k); solved.add('learn:' + k); });
-const save = () => { try { localStorage.setItem('umbra-solved', JSON.stringify([...solved])); } catch (e) {} };
+const save = () => storeSaved('solved', [...solved]);
 
 const P = n => [M + n[0] * C, M + n[1] * C];
 const cc = c => [M + c[0] * C + C / 2, M + c[1] * C + C / 2];
@@ -904,7 +919,7 @@ const GROUPS = [['learn', 'First Light: Learn', 'Short tutorial sets: each one t
 // Sections and parts fold open and closed. With no saved choice, only the section and part holding the
 // current panel are open; a choice the player makes is remembered (per browser).
 let folds = {};
-try { folds = JSON.parse(localStorage.getItem('umbra-folds') || '{}'); } catch (e) {}
+folds = loadSaved('folds', {}, v => v && typeof v === 'object' && !Array.isArray(v));
 const isOpen = (k, holdsCurrent) => k in folds ? folds[k] : holdsCurrent;
 function renderSets() {
   const cur = LEVELS[idx] || {};
@@ -935,7 +950,7 @@ $('sets').addEventListener('toggle', e => {
   const k = e.target.dataset && e.target.dataset.k;
   if (!k) return;
   folds[k] = e.target.open;
-  try { localStorage.setItem('umbra-folds', JSON.stringify(folds)); } catch (e) {}
+  storeSaved('folds', folds);
 }, true);
 $('sets').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) load(+b.dataset.i); });
 
