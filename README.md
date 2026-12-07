@@ -4,7 +4,7 @@ A puzzle of light and shadow. Draw one line from the circle to the end: your lin
 
 **Play it in your browser: https://tthijsmv.github.io/umbra-play/**
 
-787 panels, from a gentle tutorial to the full eclipse. Your progress is saved in your browser; the game makes no outside requests and keeps no data anywhere else.
+788 panels, from a gentle tutorial to the full eclipse. Your progress is saved in your browser; the game makes no outside requests and keeps no data anywhere else.
 
 This repository holds only the published game. It is built from a separate private project, so changes here are overwritten.
 
