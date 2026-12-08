@@ -108,7 +108,7 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 .bad{animation:blink .45s ease 3}
 .bad .plaque,.bad .ring{stroke:var(--coral)!important;stroke-width:6!important;stroke-dasharray:none!important}
 @keyframes blink{50%{opacity:.25}}
-.win-pulse .cell{animation:glow 1.2s ease 1}
+.win-pulse .cell{animation:glow 1.45s ease 1}
 @keyframes glow{40%{filter:brightness(1.35)}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.side h2{font-size:26px}}
@@ -852,7 +852,7 @@ function rippleShadows() {
   }
   ring.setAttribute('clip-path', 'url(#rippleclip)');
   $('line').before(ring);
-  const speed = 0.55;                                   // px per ms
+  const speed = 0.44;                                   // px per ms
   ring.animate([{ r: 6, opacity: .85 }, { r: reach * .55, opacity: 0, offset: .55 }, { r: reach, opacity: 0 }],
                { duration: reach / speed, easing: 'ease-out' })   // the ring fades out by about half way
       .onfinish = () => ring.remove();
@@ -861,7 +861,7 @@ function rippleShadows() {
     if (!el || el.getAttribute('fill') !== DARK) continue;
     const d = Math.hypot(M + x * C + C / 2 - ex, M + y * C + C / 2 - ey);
     el.animate([{ fill: DARK }, { fill: '#000000', offset: .45 }, { fill: DARK }],
-               { duration: 650, delay: d / speed * .8, easing: 'ease-in-out' });
+               { duration: 780, delay: d / speed * .8, easing: 'ease-in-out' });
   }
 }
 function check() {
