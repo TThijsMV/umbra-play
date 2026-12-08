@@ -831,6 +831,39 @@ function svgPt(e) {
   return [r.x, r.y];
 }
 
+// Solved: a ring rolls out from the end of the line and the dark cells briefly deepen as it
+// passes (skipped when the player's system asks for reduced motion). Tried and dropped: a light
+// sweep along the line (too long on long lines). Other ideas kept in mind: lit-cell bloom, board glow.
+function rippleShadows() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!svg.animate) return;
+  const [ex, ey] = P(B.end), reach = Math.hypot(B.w * C + 2 * M, B.h * C + 2 * M);
+  const old = document.getElementById('ripple'); if (old) old.remove();
+  const oc = document.getElementById('rippleclip'); if (oc) oc.remove();   // board size may differ per panel
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  ring.id = 'ripple'; ring.setAttribute('cx', ex); ring.setAttribute('cy', ey); ring.setAttribute('r', 6);
+  ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#ffd98a'); ring.setAttribute('stroke-width', 5);
+  ring.setAttribute('pointer-events', 'none');
+  if (!document.getElementById('rippleclip')) {        // keep the ring inside the board
+    const cp = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath'); cp.id = 'rippleclip';
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('x', M); r.setAttribute('y', M); r.setAttribute('width', B.w * C); r.setAttribute('height', B.h * C);
+    cp.appendChild(r); svg.appendChild(cp);
+  }
+  ring.setAttribute('clip-path', 'url(#rippleclip)');
+  $('line').before(ring);
+  const speed = 0.55;                                   // px per ms
+  ring.animate([{ r: 6, opacity: .85 }, { r: reach * .55, opacity: 0, offset: .55 }, { r: reach, opacity: 0 }],
+               { duration: reach / speed, easing: 'ease-out' })   // the ring fades out by about half way
+      .onfinish = () => ring.remove();
+  for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
+    const el = $('c' + x + '_' + y);
+    if (!el || el.getAttribute('fill') !== DARK) continue;
+    const d = Math.hypot(M + x * C + C / 2 - ex, M + y * C + C / 2 - ey);
+    el.animate([{ fill: DARK }, { fill: '#000000', offset: .45 }, { fill: DARK }],
+               { duration: 650, delay: d / speed * .8, easing: 'ease-in-out' });
+  }
+}
 function check() {
   tip = null;
   const bad = failures(B, pathWalls(path));
@@ -841,6 +874,7 @@ function check() {
     
     solved.add(LEVELS[idx].key); save();
     setMsg(idx < LEVELS.length - 1 ? 'Solved. The light falls exactly where it should.' : 'Solved, and that was the last panel. Well played.', 'win');
+    requestAnimationFrame(rippleShadows);
     renderSets();
   } else {
     state = 'fail';
@@ -1024,9 +1058,13 @@ function showCalc(Lv) {
   const objs = Lv.objects || [], obN = objs.length;
   const pts = (Lv.effort || 0) + (Lv.walls || 0) + 3 * (Lv.mix || 0) + 3 * obN + 6 * (Lv.relay || 0);
   const names = objs.map(o => o === 'one-way lamps' ? 'directional lamps' : o).join(', ');
-  el.innerHTML = `<b>Points ${pts}</b> = effort ${Lv.effort} + walls ${Lv.walls} + mix ${Lv.mix}×3 + objects ${obN}×3 + relay ${Lv.relay}×6` +
+  el.innerHTML = `<button id="dbgfx" style="float:right;min-height:32px;padding:0 10px;font-size:13px">Play solve effect</button><b>Points ${pts}</b> = effort ${Lv.effort} + walls ${Lv.walls} + mix ${Lv.mix}×3 + objects ${obN}×3 + relay ${Lv.relay}×6` +
     `<br>Bands 8 / 20 / 40 / 70 → <b>${Lv.difficulty} ${Lv.difficulty === 1 ? 'dot' : 'dots'}</b> · sort score <b>${Lv.score}</b> · hardest tier ${Lv.tier}` +
     (names ? `<br>Objects: ${names}` : '') + (Lv.concepts ? `<br>Concepts (${Lv.concepts.length}): ${Lv.concepts.map(c => c === 'one-way lamps' ? 'directional lamps' : c).join(', ')}` : '');
+  $('dbgfx').onclick = () => {          // replay the solve effect (cell glow + shadow ripple)
+    svg.classList.remove('win-pulse'); void svg.getBoundingClientRect(); svg.classList.add('win-pulse');
+    rippleShadows();
+  };
 }
 
 let editing = false, playtest = false;
