@@ -937,9 +937,9 @@ $('reveal').onclick = () => {
 // Next / Previous stay inside the current mode (Story or Pure).
 const modeOf = L => (L && L.group === 'pure') ? 'pure' : 'story';
 const inMode = () => LEVELS.map((L, i) => i).filter(i => modeOf(LEVELS[i]) === curMode);
-function step(d) { const m = inMode(); if (!m.length) return; const k = m.indexOf(idx); return m[((k < 0 ? 0 : k + d) + m.length) % m.length]; }
-$('next').onclick = () => { const m = inMode(); if (DEMO && idx === m[m.length - 1]) return demoCard('end'); load(step(1)); };
-$('prev').onclick = () => load(step(-1));
+function modeStep(d) { const m = inMode(); if (!m.length) return; const k = m.indexOf(idx); return m[((k < 0 ? 0 : k + d) + m.length) % m.length]; }
+$('next').onclick = () => { const m = inMode(); if (DEMO && idx === m[m.length - 1]) return demoCard('end'); load(modeStep(1)); };
+$('prev').onclick = () => load(modeStep(-1));
 
 /* ---------- levels ---------- */
 function filterSVGmini() {
