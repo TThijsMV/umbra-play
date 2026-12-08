@@ -39,6 +39,12 @@ h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700;lett
 h1 .subtitle{display:block;font-weight:500;font-size:.36em;letter-spacing:.32em;text-transform:uppercase;color:light-dark(#8a5c14,#e9bd6a);margin-top:.35em}
 h1 .demotag{display:inline-block;vertical-align:middle;margin-left:.45em;padding:.1em .5em;border-radius:8px;font-size:.36em;font-weight:500;letter-spacing:.06em;background:var(--warm);color:#5a4210}
 header p{margin:0;color:var(--soft);font-size:17px}
+.modes{margin-left:auto;align-self:center;display:inline-flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:14px}
+.modes button{min-height:38px;border:0;border-radius:11px;background:transparent;color:var(--soft);padding:0 18px}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.purepage h2{margin:0 0 6px;font-size:28px}.purepage p{margin:0;color:var(--soft)}
+body.pure main.band,body.pure .setsband{display:none}
+body.editor-page .modes{display:none}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(18px,3vw,40px);align-items:start}
 .panel{background:radial-gradient(120% 90% at 30% 10%,#1a2826 0%,var(--stone) 55%,#0a1110 100%);
   border-radius:26px;padding:clamp(10px,2vw,22px);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(0,0,0,.6),0 0 0 1px #1d2b28}
@@ -122,7 +128,12 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 <header class="band"><div class="wrap">
   <h1>Umbra<span class="subtitle">Draw the Dark</span></h1>
   <p>Draw one line from the circle to the end. Your line is the only thing that casts shadows.</p>
+  <div class="modes" role="group" aria-label="Mode"><button id="mode-story" aria-pressed="true">Story</button><button id="mode-pure" aria-pressed="false">Pure</button></div>
 </div></header>
+<section class="band purepage" id="purepage" hidden style="padding-top:0"><div class="wrap">
+  <h2>Pure</h2>
+  <p>Panels built on just one, two or three ideas. Coming soon.</p>
+</div></section>
 
 <main class="band" style="padding-top:0"><div class="wrap stage">
   <div class="panel"><svg id="board" tabindex="0" role="application" aria-label="Puzzle board. Drag from the start circle, or use arrow keys."></svg></div>
@@ -959,6 +970,18 @@ const GROUPS = [['learn', 'First Light: Learn'], ['puzzles', 'Penumbra'], ['mixe
 // current panel are open; a choice the player makes is remembered (per browser).
 let folds = {};
 folds = loadSaved('folds', {}, v => v && typeof v === 'object' && !Array.isArray(v));
+// Story (everything so far) or Pure (panels on one to three ideas; empty for now).
+function setMode(m) {
+  const pure = m === 'pure';
+  document.body.classList.toggle('pure', pure);
+  $('purepage').hidden = !pure;
+  $('mode-story').setAttribute('aria-pressed', String(!pure));
+  $('mode-pure').setAttribute('aria-pressed', String(pure));
+  storeSaved('mode', pure ? 'pure' : 'story');
+}
+$('mode-story').addEventListener('click', () => setMode('story'));
+$('mode-pure').addEventListener('click', () => setMode('pure'));
+if (MODE === 'game') setMode(loadSaved('mode', 'story', v => v === 'story' || v === 'pure'));
 const isOpen = (k, holdsCurrent) => k in folds ? folds[k] : holdsCurrent;
 const LOCKICON = '<svg class="lockicon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 function demoCard(kind) {
