@@ -666,36 +666,22 @@ function filterSVG(e, k) {
   s += `<circle cx="${bx}" cy="${by}" r="16" fill="${PRIM[bit]}" stroke="#0e1716" stroke-width="1.5"/><circle cx="${bx}" cy="${by}" r="11.5" fill="#0e1716"/>`;
   return s + segmentsSVG(bx, by, 9.5, bit, 1.2);
 }
-/* Lock: a metal plate with a keyhole; when open, the groove glows and the plate swings aside. */
+/* Lock: open = the groove glows with a small keyhole dot on it; shut = a metal plate with a keyhole.
+   Both stay on the groove, so a lock never covers a clue or another lock (user choice B). */
 function lockSVG(e, k, open, i) {
   const [a, b] = edgeNodes(e), [x1, y1] = P(a), [x2, y2] = P(b);
   const vert = a[0] === b[0], col = LOCKF[k];
-  const sh = slideFor(e);   // the plate slides along the groove, clear of an arrow
+  const sh = slideFor(e);   // slides along the groove, clear of a directional lamp's arrow
   const mx = (x1 + x2) / 2 + (vert ? 0 : sh), my = (y1 + y2) / 2 + (vert ? sh : 0);
   let s = `<g id="lk${i}">`;
   if (open) {
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-opacity=".45" stroke-width="18" stroke-linecap="round"/>`;
-    // The plate swings aside: outward on a border edge (into the margin), otherwise
-    // toward a neighbouring cell with no clue in it, so no clue can cover it. With clues on
-    // both sides it stays on the groove (sgn 0), drawn as a hollow outline.
-    const free = (x, y) => !document.getElementById('s' + x + '_' + y);
-    let sgn;
-    if (vert) {
-      const x = a[0], y = Math.min(a[1], b[1]);
-      sgn = x === 0 ? -1 : x === B.w ? 1 : free(x, y) ? 1 : free(x - 1, y) ? -1 : 0;
-    } else {
-      const y = a[1], x = Math.min(a[0], b[0]);
-      sgn = y === 0 ? -1 : y === B.h ? 1 : free(x, y - 1) ? -1 : free(x, y) ? 1 : 0;
-    }
-    const [ox, oy] = vert ? [mx + 30 * sgn, my] : [mx, my + 30 * sgn];
-    const [w, h] = vert ? [24, 38] : [38, 24];
-    s += `<rect class="plaque" x="${ox - w / 2}" y="${oy - h / 2}" width="${w}" height="${h}" rx="4" fill="none" stroke="#4a5d58" stroke-width="2.5"/>`;
-    s += `<circle cx="${ox}" cy="${oy}" r="7" fill="${col}"/>`;
+    s += `<circle class="plaque" cx="${mx}" cy="${my}" r="9" fill="#0e1716"/><circle cx="${mx}" cy="${my}" r="6" fill="${col}"/>`;
   } else {
-    const [w, h] = vert ? [28, 44] : [44, 28];
-    s += `<rect class="plaque" x="${mx - w / 2}" y="${my - h / 2}" width="${w}" height="${h}" rx="5" fill="#3a4b47" stroke="#0e1716" stroke-width="2"/>`;
-    s += `<circle cx="${mx}" cy="${my - 2}" r="9.5" fill="${col}"/>`;
-    s += `<circle cx="${mx}" cy="${my - 4}" r="2.8" fill="#0e1716"/><rect x="${mx - 1.6}" y="${my - 3}" width="3.2" height="7.5" fill="#0e1716"/>`;
+    const [w, h] = vert ? [22, 34] : [34, 22];
+    s += `<rect class="plaque" x="${mx - w / 2}" y="${my - h / 2}" width="${w}" height="${h}" rx="4" fill="#3a4b47" stroke="#0e1716" stroke-width="2"/>`;
+    s += `<circle cx="${mx}" cy="${my - 1.5}" r="7" fill="${col}"/>`;
+    s += `<circle cx="${mx}" cy="${my - 3}" r="2.1" fill="#0e1716"/><rect x="${mx - 1.2}" y="${my - 2.2}" width="2.4" height="5.6" fill="#0e1716"/>`;
   }
   return s + '</g>';
 }
@@ -963,7 +949,7 @@ function rulesFor(Lv) {
   if (Lv.targets.length) r.push([mini(targetSVG(50, 50, 3)), '<b>Colour target</b>: must receive exactly the marked primaries (red top, green bottom left, blue bottom right). The band shows the mix; it melts into the cell when right. White lamps carry all three.']);
   if ((Lv.filters || []).length) r.push([mini(`<g transform="translate(-20 0)">${filterSVGmini()}</g>`), '<b>Filter</b>: light passing through keeps only the filter\'s colour; other light stops. Your line can\'t cross it.']);
   if ((Lv.cpools || []).length) r.push([mini(cpoolSVG(50, 50, 1, 4)), '<b>Colour pool</b>: this cell, and the patch of touching cells lit in exactly this colour, has that many cells.']);
-  if ((Lv.locks || []).length) r.push([mini(`<line x1="50" y1="8" x2="50" y2="92" stroke="#2e4642" stroke-width="16" stroke-linecap="round"/><rect x="36" y="28" width="28" height="44" rx="5" fill="#3a4b47" stroke="#0e1716" stroke-width="2"/><circle cx="50" cy="48" r="9.5" fill="#4cd07a"/><circle cx="50" cy="46" r="2.8" fill="#0e1716"/><rect x="48.4" y="47" width="3.2" height="7.5" fill="#0e1716"/>`), '<b>Lock</b>: your line may pass only if a cell beside it receives the lock\'s colour (a white keyhole: any light). It shows open or shut as you draw.']);
+  if ((Lv.locks || []).length) r.push([mini(`<line x1="50" y1="8" x2="50" y2="92" stroke="#2e4642" stroke-width="16" stroke-linecap="round"/><line x1="50" y1="8" x2="50" y2="44" stroke="#4cd07a" stroke-opacity=".45" stroke-width="16" stroke-linecap="round"/><circle cx="50" cy="26" r="9" fill="#0e1716"/><circle cx="50" cy="26" r="6" fill="#f4f1e4"/><rect x="39" y="56" width="22" height="34" rx="4" fill="#3a4b47" stroke="#0e1716" stroke-width="2"/><circle cx="50" cy="71.5" r="7" fill="#f4f1e4"/><circle cx="50" cy="70" r="2.1" fill="#0e1716"/><rect x="48.8" y="70.8" width="2.4" height="5.6" fill="#0e1716"/>`), '<b>Lock</b>: your line may pass only if a cell beside it receives the lock\'s colour (a white keyhole: any light). Open: the groove glows; shut: a metal plate. It changes as you draw.']);
   if (Lv.gaps.length) r.push([mini(`<line x1="10" y1="50" x2="36" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/><line x1="64" y1="50" x2="90" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/>`), '<b>Break</b>: your line can\'t cross it.']);
   return r.map(([g, t]) => `<div class="rule">${g}<span>${t}</span></div>`).join('');
 }
