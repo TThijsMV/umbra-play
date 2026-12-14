@@ -120,6 +120,14 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 @keyframes glow{40%{filter:brightness(1.35)}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.side h2{font-size:26px}}
+/* Section intros (pencil eclipse, in the spirit of The Bridge) */
+#intro{position:fixed;inset:0;z-index:50;background:#ece3cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:1;transition:opacity .45s;cursor:pointer}
+#intro[hidden]{display:none}#intro.out{opacity:0}
+#intro svg{width:min(94vw,860px);height:auto;display:block}
+#intro .skip{font-size:13px;color:#6b5d4c;letter-spacing:.02em}
+.ititle{font-family:'IM Fell English','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;fill:#2f271f}
+.introbtn{margin:0 auto 0 12px;font:inherit;font-size:12px;line-height:1;min-height:0;height:24px;width:auto;min-width:0;background:none;border:1px solid currentColor;border-radius:12px;padding:0 10px;color:inherit;opacity:.7;cursor:pointer;align-self:center}
+.introbtn:hover{opacity:1}
 @media(prefers-reduced-motion:reduce){.cell{transition:none}.bad,.win-pulse .cell{animation:none}}
 
 
@@ -1095,7 +1103,7 @@ function renderSets() {
       return `<details class="pgrp" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary class="part"><b>Part ${part}</b><span>${sets[0][0].partName}</span><em>${tally(count(sets.map(([s]) => s)))}</em></summary>${rows}</details>`;
     }).join('');
     const k = `g:${g}`, here = inGroup.some(([, si]) => si === cur.si);
-    return `<details class="group" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary><h3>${name}</h3><em>${tally(count(inGroup.map(([s]) => s)))}</em></summary>${body}</details>`;
+    return `<details class="group" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary><h3>${name}</h3>${INTRO_SECS[g] && MODE === 'game' ? `<button class="introbtn" data-intro="${g}" aria-label="Play the ${INTRO_SECS[g][1]} intro">Intro</button>` : ''}<em>${tally(count(inGroup.map(([s]) => s)))}</em></summary>${body}</details>`;
   }).join('');
 }
 $('sets').addEventListener('toggle', e => {
@@ -1104,7 +1112,100 @@ $('sets').addEventListener('toggle', e => {
   folds[k] = e.target.open;
   storeSaved('folds', folds);
 }, true);
-$('sets').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) load(+b.dataset.i); });
+$('sets').addEventListener('click', e => {
+  const v = e.target.closest('button[data-intro]'); if (v) { e.preventDefault(); e.stopPropagation(); playIntro(v.dataset.intro); return; }
+  const b = e.target.closest('button[data-i]'); if (b) load(+b.dataset.i); });
+
+/* ---- Section intros: a short pencil eclipse before each Story section (once per section). The sun
+   rises at First Light; a dark disc slides over it in Penumbra, Umbra and Eclipse, each time starting
+   where the previous section left it. Click or any key skips; skipped entirely for reduced motion. ---- */
+const INTRO_SECS = { learn: [0, 'First Light'], puzzles: [1, 'Penumbra'], mixed: [2, 'Umbra'], finale: [3, 'Eclipse'] };
+let introsSeen = new Set(loadSaved('intros', [], v => Array.isArray(v)));
+const INTRO_GRASS = Array.from({length: 70}, (_, i) => { const x = (i * 53) % 400 + (i % 7), y = 226 + (i * 29) % 34, h = 6 + (i % 5) * 2, l = (i % 3 - 1) * 3; return `M${x} ${y} q${l} ${-h / 2} ${l * 1.6} ${-h}`; }).join(' ');
+const INTRO_STARS = [[40,30],[70,58],[130,22],[160,48],[250,26],[278,60],[350,40],[372,18],[20,80],[386,84],[110,74],[300,14]];
+function introSVG(name) {
+  const land = 'M0 164 Q70 156 130 166 T260 160 T400 166 L400 260 L0 260 Z', hills = 'M0 140 Q40 112 80 126 Q120 100 160 128 Q200 118 230 132 Q280 104 320 124 Q360 110 400 130 L400 170 L0 170 Z',
+        mts = 'M0 128 L30 104 L52 118 L80 92 L104 112 L126 100 L150 120 L250 120 L276 98 L298 112 L326 90 L352 110 L376 100 L400 114 L400 150 L0 150 Z';
+  const corona = Array.from({length: 28}, (_, i) => { const a = i * Math.PI / 14, r1 = 46, r2 = 58 + (i % 3) * 9; return `<path d="M${(200 + r1 * Math.cos(a)).toFixed(1)} ${(86 + r1 * Math.sin(a)).toFixed(1)} L${(200 + r2 * Math.cos(a)).toFixed(1)} ${(86 + r2 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
+  const stars = INTRO_STARS.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${3.2 + (k % 3) * .8}" fill="#ece3cf"/><path d="M${x} ${y-5} L${x+1.2} ${y} L${x} ${y+5} L${x-1.2} ${y} Z M${x-5} ${y} L${x} ${y-1.2} L${x+5} ${y} L${x} ${y+1.2} Z" fill="#2f271f" opacity="${.6 + (k % 3) * .2}"/>`).join('');
+  return `<svg viewBox="0 0 400 260" role="img" aria-label="${name}"><defs>
+<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+<filter id="igrain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0.18  0 0 0 0 0.15  0 0 0 0 0.12  0 0 0 0.10 0"/></filter>
+<pattern id="ih1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="5" stroke="#2f271f" stroke-width="1.1"/></pattern>
+<pattern id="ih2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="5" stroke="#2f271f" stroke-width="1"/></pattern>
+<pattern id="ih3" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><line x1="0" y1="0" x2="0" y2="4" stroke="#2f271f" stroke-width="1"/></pattern>
+</defs><rect width="400" height="260" fill="#ece3cf"/><rect width="400" height="260" filter="url(#igrain)"/>
+<g filter="url(#ipen)" fill="none" stroke="#2f271f" stroke-width="1.4">
+<rect data-i="sky" width="400" height="170" fill="url(#ih1)" stroke="none" opacity="0"/><rect data-i="sky2" width="400" height="60" fill="url(#ih2)" stroke="none" opacity="0"/>
+<g data-i="stars" opacity="0" stroke="none">${stars}</g>
+<g data-i="clouds" stroke-width="1" opacity=".8"><path d="M20 36 q10 -10 22 -2 q8 -9 18 0 q10 -4 14 4 q-26 4 -54 -2" fill="#efe7d4"/><path d="M276 26 q12 -10 24 -1 q10 -8 20 2 q8 -2 10 5 q-28 3 -54 -6" fill="#efe7d4"/><path d="M330 70 q8 -6 16 0 q8 -5 14 2 q-14 3 -30 -2" fill="#efe7d4"/></g>
+<g data-i="sun"><circle cx="200" cy="86" r="40" fill="#f6efdc"/><circle cx="200" cy="86" r="48" stroke-dasharray="2 5" opacity=".7"/></g>
+<g data-i="corona" opacity="0" stroke-width="1">${corona}<circle cx="200" cy="86" r="43" stroke="#f6efdc" stroke-width="3"/></g>
+<circle data-i="moon" cx="460" cy="86" r="41" fill="#2f271f" stroke="none"/>
+<g data-i="crows" stroke-width="1.1"><path d="M96 52 l6 -4 l6 4 M118 40 l5 -3 l5 3 M300 58 l6 -4 l6 4 M282 46 l4 -3 l4 3 M330 36 l5 -3 l5 3 M150 30 l4 -3 l4 3"/></g>
+<path d="${mts}" fill="#e8dec8" stroke-width=".9"/><path d="${mts}" fill="url(#ih3)" stroke="none" opacity=".25"/>
+<path d="${hills}" fill="#e3d8bf"/><path d="${hills}" fill="url(#ih3)" stroke="none" opacity=".35"/>
+<g stroke-width="1.2"><path d="M46 122 v-34 l4 -6 l4 6 v34" fill="#e3d8bf"/><path d="M44 88 h12 M46 84 v-4 M50 82 v-4 M54 84 v-4"/><path d="M48 96 h4 v4 h-4 z M48 108 h4 v6 h-4 z" fill="#2f271f"/><path d="M58 122 v-14 l6 -3 v17"/></g>
+<rect data-i="window" x="48.3" y="108.3" width="3.4" height="5.4" fill="#f6e7b8" stroke="none" opacity="0"/>
+<g stroke-width="1"><path d="M262 124 v-18 l4 -3 l4 3 v18" fill="#e3d8bf"/><path d="M266 104 l-10 -8 M266 104 l9 -9 M266 104 l7 10 M256 96 l-3 2 M275 95 l2 3"/></g>
+<g stroke-width="1" fill="#e3d8bf"><path d="M140 130 v-10 h3 v10 M150 131 v-13 h3 v13 M160 130 v-9 h3 v9"/></g>
+<path d="M334 120 v-10 h6 v-6 h4 v6 h6 v10" stroke-width="1"/>
+<path data-i="mist1" d="M-40 152 C20 146 80 156 160 150 S300 146 440 154" stroke="#efe7d4" stroke-width="5" opacity=".75"/>
+<path d="${land}" fill="#e8dfc9"/>
+<path d="M188 260 C196 224 172 206 200 188 S222 170 214 164 M228 260 C224 230 214 214 222 196 S232 176 220 165" stroke-width="1.2"/>
+<path d="M200 250 q8 -3 16 0 M204 230 q6 -2 12 0 M206 212 q5 -2 9 0 M210 196 q4 -1 7 0" stroke-width=".9"/>
+<g stroke-width="1.3"><path d="M150 214 l3 -22 M128 208 l4 -21 M106 203 l4 -20 M84 199 l5 -19 M64 196 l-2 -14"/><path d="M150 200 L84 186 M151 207 L86 192 M84 186 L66 184" stroke-width=".9"/></g>
+<g stroke-width="1.2"><path d="M262 214 v-30 a14 14 0 0 1 28 0 v30 M256 214 v-36 a20 20 0 0 1 40 0 v8 M296 198 l3 2 M252 214 h48"/><path d="M262 214 v-30 a14 14 0 0 1 28 0 v30 Z" fill="url(#ih2)" stroke="none" opacity=".6"/></g>
+<g stroke-width="1.4"><path d="M172 226 v-44"/><path d="M166 182 h12 l-2 -8 h-8 z" fill="#efe7d4"/><path d="M169 226 h6 M172 190 h8 v6"/></g>
+<circle data-i="lamp" cx="172" cy="178" r="9" fill="#f6e7b8" stroke="none" opacity=".9"/>
+<g stroke-width="1.6"><path d="M318 226 C320 200 316 186 322 168 M321 190 C330 182 340 182 348 172 M346 176 l6 -8 M346 176 l8 2 M320 178 C310 170 304 160 298 158 M302 162 l-6 2 M300 160 l-2 -6 M322 168 C326 160 324 152 330 146 M326 156 l-5 -5 M330 146 l4 -5"/><path d="M308 226 Q318 220 330 227 M316 224 l-6 4 M322 224 l6 4" stroke-width="1"/></g>
+<circle cx="330" cy="172" r="1.6" fill="#2f271f"/>
+<g stroke-width="1"><path d="M30 222 q8 -10 18 -2 q4 6 -2 8 h-14 z M352 238 q6 -8 14 -1 q3 5 -2 7 h-10 z" fill="#e3d8bf"/></g>
+<path d="${INTRO_GRASS}" stroke-width=".8"/>
+<path data-i="land" d="${land}" fill="url(#ih2)" stroke="none" opacity="0"/>
+<path data-i="mist2" d="M-20 236 q30 -8 60 -2 M280 244 q40 -6 80 0 M150 196 q24 -5 48 0" stroke="#efe7d4" stroke-width="6" opacity=".7"/>
+</g><rect x="122" y="212" width="156" height="34" rx="4" fill="#ece3cf" opacity=".8"/>
+<text class="ititle" data-i="title" x="200" y="236" text-anchor="middle" font-size="30" opacity="0">${name}</text></svg>`;
+}
+const INTRO_MOON = [460, 247, 217, 200];
+function introFrame(root, st, t) {
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, cl = x => Math.max(0, Math.min(1, x));
+  const e = ease(cl(t / .75)), q = k => root.querySelector(`[data-i="${k}"]`);
+  const lerp = a => (st === 0 ? a[0] : a[st - 1]) + (a[st] - (st === 0 ? a[0] : a[st - 1])) * e;
+  q('sun').setAttribute('transform', `translate(0 ${st === 0 ? (1 - e) * 80 : 0})`);
+  q('moon').setAttribute('cx', lerp(INTRO_MOON));
+  q('sky').setAttribute('opacity', lerp([0, .18, .45, .7])); q('sky2').setAttribute('opacity', lerp([0, 0, .3, .55]));
+  q('land').setAttribute('opacity', lerp([0, .45, .8, .95]));
+  q('stars').setAttribute('opacity', lerp([0, 0, .45, .95]) * (.85 + .15 * Math.sin(t * 20)));
+  q('clouds').setAttribute('transform', `translate(${t * 10} 0)`); q('crows').setAttribute('transform', `translate(${-t * 14} ${Math.sin(t * 6) * 2})`);
+  q('mist1').setAttribute('transform', `translate(${t * 16} 0)`); q('mist2').setAttribute('transform', `translate(${-t * 12} 0)`);
+  q('lamp').setAttribute('opacity', lerp([.9, .6, .3, .08])); q('window').setAttribute('opacity', lerp([0, 0, .7, 1]));
+  q('corona').setAttribute('opacity', st === 3 ? cl((t - .7) / .25) : 0); q('title').setAttribute('opacity', cl((t - .6) / .3));
+}
+let introRun = null;
+function playIntro(group) {
+  const sec = INTRO_SECS[group]; if (!sec) return;
+  introsSeen.add(group); storeSaved('intros', [...introsSeen]);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let box = document.getElementById('intro');
+  if (!box) { box = document.createElement('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); document.body.appendChild(box); }
+  box.innerHTML = introSVG(sec[1]) + '<span class="skip">Click or press any key to continue</span>';
+  box.setAttribute('aria-label', sec[1]); box.hidden = false; box.classList.remove('out');
+  const t0 = performance.now(), D = 4400, HOLD = 900;
+  const close = () => { if (!introRun) return; cancelAnimationFrame(introRun.raf); removeEventListener('keydown', key, true); introRun = null;
+    box.classList.add('out'); setTimeout(() => { box.hidden = true; }, 450); };
+  const key = e => { e.preventDefault(); e.stopPropagation(); close(); };
+  if (introRun) { cancelAnimationFrame(introRun.raf); removeEventListener('keydown', introRun.key, true); }
+  introRun = { raf: 0, key };
+  box.onclick = close; addEventListener('keydown', key, true);
+  const step = now => { const t = Math.min(1, (now - t0) / D); introFrame(box, sec[0], t);
+    if (now - t0 < D + HOLD) introRun.raf = requestAnimationFrame(step); else close(); };
+  introRun.raf = requestAnimationFrame(step);
+}
+function maybeIntro(group) {
+  if (MODE !== 'game' || DEBUG || !INTRO_SECS[group] || introsSeen.has(group)) return;
+  playIntro(group);
+}
 
 function load(i) {
   idx = i; const Lv = LEVELS[i];
@@ -1132,6 +1233,7 @@ function load(i) {
     setMsg('Debug: the answer is drawn. Clear to play it yourself.');
   }
   if (location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
+  maybeIntro(Lv.group);
 }
 // Debug: the panel's difficulty, worked out as in umbra/core.py (difficulty_of; bands 10, 28, 55, 95).
 function showCalc(Lv) {
