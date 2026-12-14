@@ -1029,7 +1029,7 @@ function rulesFor(Lv) {
 }
 
 const GROUPS = [['learn', 'First Light: Learn'], ['puzzles', 'Penumbra'], ['mixed', 'Umbra'], ['finale', 'Eclipse']];
-const PURE_GROUPS = [['pure', 'Pure'], ['darkhorse', 'Dark Horse']];
+const PURE_GROUPS = [['pure', 'Pure'], ['darkhorse', 'Homage']];
 // Sections and parts fold open and closed. With no saved choice, only the section and part holding the
 // current panel are open; a choice the player makes is remembered (per browser).
 let folds = {};
@@ -1113,7 +1113,7 @@ function load(i) {
                 (Lv.cpools || []).length > 0 || (Lv.locks || []).some(l => l[2] !== 'W');
   path = []; visited = new Set(); tip = null; state = 'idle';
   drawBoard(); update();
-  const part = Lv.group === 'pure' ? 'Pure · ' : Lv.group === 'darkhorse' ? 'Dark Horse · ' : POOL[Lv.si].part ? `Part ${POOL[Lv.si].part} · ` : '';
+  const part = Lv.group === 'pure' ? 'Pure · ' : Lv.group === 'darkhorse' ? 'Homage · ' : POOL[Lv.si].part ? `Part ${POOL[Lv.si].part} · ` : '';
   $('setname').textContent = `${part}${Lv.set} · ${Lv.li + 1} of ${POOL[Lv.si].levels.length}`;
   const named = Lv.group === 'learn';
   $('title').textContent = named ? Lv.title : `${Lv.set} ${Lv.li + 1}`;
