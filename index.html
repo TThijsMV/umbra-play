@@ -120,11 +120,15 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 @keyframes glow{40%{filter:brightness(1.35)}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.side h2{font-size:26px}}
-/* Section intros (pencil eclipse, in the spirit of The Bridge) */
-#intro{position:fixed;inset:0;z-index:50;background:#ece3cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:1;transition:opacity .45s;cursor:pointer}
+/* Section intros: rendered charcoal videos (intro/section-N.mp4, made by tools/intro_render/render.py) */
+#intro{position:fixed;inset:0;z-index:50;background:#16140f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:1;transition:opacity .45s;cursor:pointer}
 #intro[hidden]{display:none}#intro.out{opacity:0}
-#intro svg{width:min(94vw,860px);height:auto;display:block}
-#intro .skip{font-size:13px;color:#6b5d4c;letter-spacing:.02em}
+#intro .frame{position:relative;width:min(100vw,calc((100vh - 34px) * 1440 / 936));aspect-ratio:1440/936;background:#e8e3d7;overflow:hidden}
+#intro video{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro .ititle{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:clamp(24px,5.2vw,54px);line-height:1;color:#1c1a18;opacity:0;transition:opacity .8s;pointer-events:none}
+#intro .ititle span{display:inline-block;padding:.18em .7em .24em;background:radial-gradient(closest-side,rgba(236,231,220,.9),rgba(236,231,220,.75) 60%,rgba(236,231,220,0))}
+#intro .ititle.on{opacity:1}
+#intro .skip{font-size:13px;color:#b9b0a0;letter-spacing:.02em}
 .ititle{font-family:'IM Fell English','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;fill:#2f271f}
 .introbtn{margin:0 auto 0 12px;font:inherit;font-size:12px;line-height:1;min-height:0;height:24px;width:auto;min-width:0;background:none;border:1px solid currentColor;border-radius:12px;padding:0 10px;color:inherit;opacity:.7;cursor:pointer;align-self:center}
 .introbtn:hover{opacity:1}
@@ -1116,183 +1120,36 @@ $('sets').addEventListener('click', e => {
   const v = e.target.closest('button[data-intro]'); if (v) { e.preventDefault(); e.stopPropagation(); playIntro(v.dataset.intro); return; }
   const b = e.target.closest('button[data-i]'); if (b) load(+b.dataset.i); });
 
-/* ---- Section intros: a short pencil eclipse before each Story section (once per section). The sun
-   rises at First Light; a dark disc slides over it in Penumbra, Umbra and Eclipse, each time starting
-   where the previous section left it. Click or any key skips; skipped entirely for reduced motion. ---- */
+/* ---- Section intros: a short charcoal film before each Story section (once per section), played from
+   intro/section-N.mp4 next to the page. The drawing fades in from the paper; the sun rises at First Light,
+   the moon crosses it in Penumbra, Umbra and Eclipse. Click or any key skips; skipped for reduced motion
+   and when the video cannot play (missing file, no autoplay). ---- */
 const INTRO_SECS = { learn: [0, 'First Light'], puzzles: [1, 'Penumbra'], mixed: [2, 'Umbra'], finale: [3, 'Eclipse'] };
+const INTRO_TITLE_AT = 3.2;
 let introsSeen = new Set(loadSaved('intros', [], v => Array.isArray(v)));
-/* Section intros: a hand-drawn pencil eclipse before each Story section (finished version, Dec 2026).
-   About 6 s: the scene is sketched in line by line (background first), shading and fills settle in,
-   then the eclipse stage plays: the sun rises at First Light; a dark disc slides over it in Penumbra,
-   Umbra and Eclipse, each time starting where the previous section left it; a corona at totality.
-   Living details: flapping crows, a swaying tree and grass, a flickering lamp, a creaking windmill,
-   drifting mist and clouds, and pencil lines that gently "boil". Pure SVG, no files or fonts loaded.
-   Used by web/template.html (inlined by build.py) and by the preview page. */
-const INTRO = (() => {
-  const INK = '#2f271f', PAPER = '#ece3cf', LIGHT = '#f6efdc', WARM = '#f6e7b8';
-  const MOON = [460, 247, 217, 200];
-  const SKY = [0, .18, .45, .7], SKY2 = [0, 0, .3, .55], LAND = [0, .45, .8, .95], STARS = [0, 0, .45, .95], LAMP = [.9, .6, .3, .08], WIN = [0, 0, .75, 1];
-  const DRAW = 1.9, D = 6.0;                                   // seconds: sketching phase, whole piece
-  const cl = x => Math.max(0, Math.min(1, x)), ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-
-  // a pencil line: the stroke plus a lighter, slightly offset second pass; d = when it is drawn (0..1)
-  const L = (d, path, w = 1.4, extra = '') =>
-    `<path class="iln" data-d="${d}" pathLength="1" d="${path}" stroke-width="${w}" ${extra}/>` +
-    `<path class="iln" data-d="${Math.min(1, d + .06)}" pathLength="1" d="${path}" stroke-width="${(w * .6).toFixed(2)}" opacity=".35" transform="translate(.7 .5)" ${extra}/>`;
-  const F = (d, path, fill, op = 1, extra = '') => `<path class="ifl" data-d="${d}" data-o="${op}" d="${path}" fill="${fill}" stroke="none" opacity="0" ${extra}/>`;
-
-  const land = 'M0 164 Q70 156 130 166 T260 160 T400 166 L400 260 L0 260 Z';
-  const hills = 'M0 140 Q40 112 80 126 Q120 100 160 128 Q200 118 230 132 Q280 104 320 124 Q360 110 400 130 L400 170 L0 170 Z';
-  const mts = 'M0 128 L30 104 L52 118 L80 92 L104 112 L126 100 L150 120 L250 120 L276 98 L298 112 L326 90 L352 110 L376 100 L400 114 L400 150 L0 150 Z';
-  const grass = Array.from({length: 80}, (_, i) => { const x = (i * 53) % 400 + (i % 7), y = 228 + (i * 29) % 32, h = 6 + (i % 5) * 2.2, l = (i % 3 - 1) * 3; return `M${x} ${y} q${l} ${-h / 2} ${l * 1.6} ${-h}`; }).join(' ');
-  const stars = [[40,30],[70,58],[130,22],[160,48],[250,26],[278,60],[350,40],[372,18],[20,80],[386,84],[110,74],[300,14]]
-    .map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${3.2 + (k % 3) * .8}" fill="${PAPER}"/><path d="M${x} ${y-5} L${x+1.2} ${y} L${x} ${y+5} L${x-1.2} ${y} Z M${x-5} ${y} L${x} ${y-1.2} L${x+5} ${y} L${x} ${y+1.2} Z" fill="${INK}" opacity="${.6 + (k % 3) * .2}"/>`).join('');
-  const corona = Array.from({length: 32}, (_, i) => { const a = i * Math.PI / 16, r1 = 46, r2 = 58 + (i % 3) * 9 + (i % 5); return `M${(200 + r1 * Math.cos(a)).toFixed(1)} ${(86 + r1 * Math.sin(a)).toFixed(1)} L${(200 + r2 * Math.cos(a)).toFixed(1)} ${(86 + r2 * Math.sin(a)).toFixed(1)}`; }).join(' ');
-  const CROWS = [[110, 46, 1.0, 0], [134, 36, .8, 1.3], [300, 56, 1.1, .6], [322, 44, .9, 2.1], [168, 28, .7, 3.0]];
-
-  // ---- drawing styles: pencil (the game), graphite, charcoal, mixed (charcoal shading, graphite lines) ----
-  const PEN = {  // the line filter: wobble ("boil") + paper-tooth breaks
-    pencil: '<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence data-seed type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>',
-    graphite: '<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence data-seed type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="1.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.25" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>',
-    charcoal: '<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation=".45" result="s"/><feTurbulence data-seed type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="s" in2="w" scale="3.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.4" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>',
-  };
-  const TONE = {  // shading: graphite = fine hatching rubbed soft; charcoal = smudged masses
-    graphite: '<filter id="itone" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".55" result="b"/><feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="2" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.0 0 0 0 2.1" result="m"/><feComposite in="b" in2="m" operator="in"/></filter>'
-      + '<pattern id="ih1" width="2.3" height="2.3" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="2.3" stroke="#3b3e44" stroke-width="1.2"/></pattern>'
-      + '<pattern id="ih2" width="2.3" height="2.3" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="2.3" stroke="#3b3e44" stroke-width="1.2"/></pattern>'
-      + '<pattern id="ih3" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(80)"><line x1="0" y1="0" x2="0" y2="2.2" stroke="#3b3e44" stroke-width=".85"/></pattern>',
-    charcoal: '<filter id="itone" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.016 0.06" numOctaves="4" seed="3" result="n1"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="8" result="n2"/><feColorMatrix in="n1" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.95" result="m1"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.7" result="m2"/><feComposite in="m1" in2="m2" operator="arithmetic" k1="1" result="m"/><feComposite in="b" in2="m" operator="in"/></filter>'
-      + '<linearGradient id="ih1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1917"/><stop offset="1" stop-color="#1b1917" stop-opacity=".55"/></linearGradient>'
-      + '<linearGradient id="ih2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1917" stop-opacity=".5"/><stop offset="1" stop-color="#1b1917"/></linearGradient>'
-      + '<linearGradient id="ih3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1917" stop-opacity=".6"/><stop offset="1" stop-color="#1b1917" stop-opacity=".35"/></linearGradient>',
-  };
-  const GRAIN = c => `<filter id="igrain"><feTurbulence type="fractalNoise" baseFrequency="${c[0]}" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 ${c[1]}  0 0 0 0 ${c[2]}  0 0 0 0 ${c[3]}  0 0 0 ${c[4]} 0"/></filter>`;
-  const TOOTH = paper => `<filter id="itooth" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.35" numOctaves="2" seed="21"/><feColorMatrix type="matrix" values="0 0 0 0 ${paper[0]}  0 0 0 0 ${paper[1]}  0 0 0 0 ${paper[2]}  5 0 0 0 -3.6"/></filter><filter id="ismudge" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>`;
-  const ST = {
-    pencil:   { pen: 'pencil',   tone: null,       grain: [0.9, .18, .15, .12, .11], sw: 1,   map: {} },
-    graphite: { pen: 'graphite', tone: 'graphite', grain: [1.1, .25, .26, .28, .10], sw: .8,  tooth: [.93, .925, .905],
-      map: { '#2f271f': '#3b3e44', '#ece3cf': '#eeece7', '#f6efdc': '#fbfaf7', '#f6e7b8': '#efe2bd', '#efe7d4': '#f4f2ed', '#e8dec8': '#e4e2dd', '#e3d8bf': '#dcdad4', '#e8dfc9': '#e8e6e1' } },
-    charcoal: { pen: 'charcoal', tone: 'charcoal', grain: [0.7, .1, .09, .08, .2], sw: 2.1, tooth: [.92, .9, .86],
-      map: { '#2f271f': '#1b1917', '#ece3cf': '#e6e0d3', '#f6efdc': '#f6f2e8', '#f6e7b8': '#ecd9a6', '#efe7d4': '#ece6da', '#e8dec8': '#d8d2c5', '#e3d8bf': '#cec7b9', '#e8dfc9': '#dcd6c9' } },
-    mixed:    { pen: 'graphite', tone: 'charcoal', grain: [0.7, .1, .09, .08, .17], sw: .9, tooth: [.92, .9, .86],
-      map: { '#2f271f': '#2c2d31', '#ece3cf': '#e6e0d3', '#f6efdc': '#f6f2e8', '#f6e7b8': '#ecd9a6', '#efe7d4': '#ece6da', '#e8dec8': '#d8d2c5', '#e3d8bf': '#cec7b9', '#e8dfc9': '#dcd6c9' } },
-  };
-  const PENCIL_REST = `<pattern id="ih1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="5" stroke="${INK}" stroke-width="1.1"/></pattern>
-<pattern id="ih2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="5" stroke="${INK}" stroke-width="1"/></pattern>
-<pattern id="ih3" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><line x1="0" y1="0" x2="0" y2="4" stroke="${INK}" stroke-width="1"/></pattern>
-`;
-  function defs(style) {
-    const t = ST[style] || ST.pencil;
-    if (!t.tone) return PEN.pencil + GRAIN(t.grain) + PENCIL_REST;
-    return PEN[t.pen] + GRAIN(t.grain) + TONE[t.tone] + TOOTH(t.tooth);
-  }
-  function restyle(svg, style) {
-    const t = ST[style]; if (!t || style === 'pencil') return svg;
-    let s = svg.replace(/#[0-9a-f]{6}/g, c => t.map[c] || c);
-    s = s.replace(/stroke-width="([\d.]+)"/g, (m, w) => +w < 3 ? `stroke-width="${(+w * t.sw).toFixed(2)}"` : m);
-    s = s.replace(/fill="url\(#ih(\d)\)"/g, 'filter="url(#itone)" fill="url(#ih$1)"');
-    s = s.replace(/<path data-i="mist(\d)"/g, '<path filter="url(#ismudge)" data-i="mist$1"');
-    s = s.replace('<rect data-i="sky" width="400" height="170"', '<rect data-i="sky" x="-20" y="-20" width="440" height="190"');
-    return s;
-  }
-
-  function svg(name, style = 'pencil') {
-    const out = `<svg viewBox="0 0 400 260" role="img" aria-label="${name}"><defs>
-${defs(style)}<clipPath id="isky"><rect width="400" height="150"/></clipPath><radialGradient id="iglow"><stop offset="0" stop-color="${WARM}" stop-opacity=".95"/><stop offset="1" stop-color="${WARM}" stop-opacity="0"/></radialGradient>
-</defs><rect width="400" height="260" fill="${PAPER}"/><rect width="400" height="260" filter="url(#igrain)"/>
-<g filter="url(#ipen)" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round">
-<rect data-i="sky" width="400" height="170" fill="url(#ih1)" stroke="none" opacity="0"/><rect data-i="sky2" width="400" height="60" fill="url(#ih2)" stroke="none" opacity="0"/>
-<g data-i="stars" opacity="0" stroke="none">${stars}</g>
-<g data-i="clouds">${F(.5, 'M20 36 q10 -10 22 -2 q8 -9 18 0 q10 -4 14 4 q-26 4 -54 -2 M276 26 q12 -10 24 -1 q10 -8 20 2 q8 -2 10 5 q-28 3 -54 -6 M330 70 q8 -6 16 0 q8 -5 14 2 q-14 3 -30 -2', '#efe7d4')}${L(.45, 'M20 36 q10 -10 22 -2 q8 -9 18 0 q10 -4 14 4 q-26 4 -54 -2 M276 26 q12 -10 24 -1 q10 -8 20 2 q8 -2 10 5 q-28 3 -54 -6 M330 70 q8 -6 16 0 q8 -5 14 2 q-14 3 -30 -2', 1)}</g>
-<g clip-path="url(#isky)"><g data-i="sun">${F(.15, 'M160 86 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0', LIGHT)}${L(.1, 'M160 86 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0', 1.5)}<circle class="ifl" data-d=".3" data-o=".7" cx="200" cy="86" r="48" stroke-dasharray="2 5" opacity="0"/></g></g>
-<g data-i="corona" opacity="0"><path d="${corona}" stroke-width="1"/><circle cx="200" cy="86" r="43" stroke="${LIGHT}" stroke-width="3"/></g>
-<circle data-i="moon" cx="460" cy="86" r="41" fill="${INK}" stroke="none"/>
-<g data-i="crows">${CROWS.map((c, k) => `<path data-crow="${k}" stroke-width="1.3" d=""/>`).join('')}</g>
-${F(.1, mts, '#e8dec8')}${F(.12, mts, 'url(#ih3)', .25)}${L(0, mts.replace(/ L400 150 L0 150 Z$/, ''), .9)}
-${F(.2, hills, '#e3d8bf')}${F(.22, hills, 'url(#ih3)', .35)}${L(.08, hills.replace(/ L400 170 L0 170 Z$/, ''), 1.4)}
-${F(.32, 'M46 122 v-34 l4 -6 l4 6 v34 Z', '#e3d8bf')}${L(.25, 'M46 122 v-34 l4 -6 l4 6 v34 M44 88 h12 M46 84 v-4 M50 82 v-4 M54 84 v-4 M58 122 v-14 l6 -3 v17', 1.2)}
-${F(.34, 'M48 96 h4 v4 h-4 z M48 108 h4 v6 h-4 z', INK)}<rect data-i="window" x="48.3" y="108.3" width="3.4" height="5.4" fill="${WARM}" stroke="none" opacity="0"/>
-${F(.4, 'M262 124 v-18 l4 -3 l4 3 v18 Z', '#e3d8bf')}${L(.35, 'M262 124 v-18 l4 -3 l4 3 v18', 1)}<g data-i="sails">${L(.42, 'M266 104 l-10 -8 M266 104 l9 -9 M266 104 l7 10 M256 96 l-3 2 M275 95 l2 3', 1)}</g>
-${F(.36, 'M140 130 v-10 h3 v10 Z M150 131 v-13 h3 v13 Z M160 130 v-9 h3 v9 Z', '#e3d8bf')}${L(.3, 'M140 130 v-10 h3 v10 M150 131 v-13 h3 v13 M160 130 v-9 h3 v9', 1)}
-${L(.3, 'M334 120 v-10 h6 v-6 h4 v6 h6 v10', 1)}
-<path data-i="mist1" d="M-40 152 C20 146 80 156 160 150 S300 146 440 154" stroke="#efe7d4" stroke-width="5" opacity="0"/>
-${F(.3, land, '#e8dfc9')}${L(.18, 'M0 164 Q70 156 130 166 T260 160 T400 166', 1.4)}
-${L(.45, 'M188 260 C196 224 172 206 200 188 S222 170 214 164 M228 260 C224 230 214 214 222 196 S232 176 220 165', 1.2)}
-${L(.5, 'M200 250 q8 -3 16 0 M204 230 q6 -2 12 0 M206 212 q5 -2 9 0 M210 196 q4 -1 7 0', .9)}
-${L(.52, 'M150 214 l3 -22 M128 208 l4 -21 M106 203 l4 -20 M84 199 l5 -19 M64 196 l-2 -14', 1.3)}${L(.58, 'M150 200 L84 186 M151 207 L86 192 M84 186 L66 184', .9)}
-${F(.62, 'M262 214 v-30 a14 14 0 0 1 28 0 v30 Z', 'url(#ih2)', .6)}${L(.55, 'M262 214 v-30 a14 14 0 0 1 28 0 v30 M256 214 v-36 a20 20 0 0 1 40 0 v8 M296 198 l3 2 M252 214 h48', 1.2)}
-<circle data-i="glow" cx="172" cy="178" r="22" fill="url(#iglow)" stroke="none" opacity="0"/>
-${F(.64, 'M166 182 h12 l-2 -8 h-8 z', '#efe7d4')}${L(.6, 'M172 226 v-44 M166 182 h12 l-2 -8 h-8 z M169 226 h6 M172 190 h8 v6', 1.4)}
-<circle data-i="lamp" cx="172" cy="178" r="4.5" fill="${WARM}" stroke="none" opacity="0"/>
-<g data-i="tree">${L(.62, 'M318 226 C320 200 316 186 322 168', 1.8)}<g data-i="boughs">${L(.68, 'M321 190 C330 182 340 182 348 172 M346 176 l6 -8 M346 176 l8 2 M320 178 C310 170 304 160 298 158 M302 162 l-6 2 M300 160 l-2 -6 M322 168 C326 160 324 152 330 146 M326 156 l-5 -5 M330 146 l4 -5', 1.4)}<path data-i="perch" d="" stroke-width="1.2"/></g>${L(.66, 'M308 226 Q318 220 330 227 M316 224 l-6 4 M322 224 l6 4', 1)}</g>
-${F(.74, 'M30 222 q8 -10 18 -2 q4 6 -2 8 h-14 z M352 238 q6 -8 14 -1 q3 5 -2 7 h-10 z', '#e3d8bf')}${L(.7, 'M30 222 q8 -10 18 -2 q4 6 -2 8 h-14 z M352 238 q6 -8 14 -1 q3 5 -2 7 h-10 z M34 224 l6 4 M356 240 l5 3', 1)}
-<g data-i="grass">${L(.78, grass, .8)}</g>
-<path data-i="land" d="${land}" fill="url(#ih2)" stroke="none" opacity="0"/>
-<path data-i="mist2" d="M-20 236 q30 -8 60 -2 M280 244 q40 -6 80 0 M150 196 q24 -5 48 0" stroke="#efe7d4" stroke-width="6" opacity="0"/>
-</g>${style === 'pencil' ? '' : '<rect x="-10" y="-10" width="420" height="280" filter="url(#itooth)"/>'}<rect data-i="band" x="118" y="211" width="164" height="36" rx="4" fill="${PAPER}" opacity="0"/>
-<text data-i="title" x="200" y="237" text-anchor="middle" font-size="30" opacity="0" fill="${INK}" style="font-family:'IM Fell English','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif">${name}</text></svg>`;
-    return restyle(out, style);
-  }
-
-  // frame at time s (seconds); st = section 0..3
-  function frame(root, st, s) {
-    const q = k => root.querySelector(`[data-i="${k}"]`);
-    const dp = s / DRAW;                                                 // sketching progress
-    root.querySelectorAll('.iln').forEach(p => { const d = +p.dataset.d, x = cl((dp - d * .75) / .3); p.style.strokeDasharray = '1'; p.style.strokeDashoffset = String(1 - x); });
-    root.querySelectorAll('.ifl').forEach(p => p.setAttribute('opacity', (+p.dataset.o) * cl((dp - +p.dataset.d * .75) / .4)));
-    const sd = root.querySelector('[data-seed]'); const seed = 1 + Math.floor(s * 7) % 4; if (sd.getAttribute('seed') != seed) sd.setAttribute('seed', seed);
-    const e = ease(cl((s - 1.2) / 3.6));                                 // the eclipse stage
-    const lerp = a => (st === 0 ? a[0] : a[st - 1]) + (a[st] - (st === 0 ? a[0] : a[st - 1])) * e;
-    q('sun').setAttribute('transform', `translate(0 ${st === 0 ? (1 - e) * 80 : 0})`);
-    q('moon').setAttribute('cx', lerp(MOON));
-    const sh = cl((s - .5) / 1.3);                                     // shading is pencilled in after the outlines
-    q('moon').setAttribute('opacity', cl((s - .3) / .9));
-    q('sky').setAttribute('opacity', lerp(SKY) * sh); q('sky2').setAttribute('opacity', lerp(SKY2) * sh); q('land').setAttribute('opacity', lerp(LAND) * sh);
-    q('stars').setAttribute('opacity', lerp(STARS) * sh * (.8 + .2 * Math.sin(s * 9)));
-    q('corona').setAttribute('opacity', st === 3 ? cl((s - 4.3) / .8) : 0);
-    const settle = cl((s - 1.4) / .8);
-    q('mist1').setAttribute('opacity', .75 * settle); q('mist2').setAttribute('opacity', .7 * settle);
-    q('mist1').setAttribute('transform', `translate(${s * 4} 0)`); q('mist2').setAttribute('transform', `translate(${-s * 3} 0)`);
-    q('clouds').setAttribute('transform', `translate(${s * 2.2} 0)`);
-    const fl = .82 + .1 * Math.sin(s * 23) + .08 * Math.sin(s * 57 + 1);  // lamp flicker
-    const lamp = lerp(LAMP) * fl * cl((s - 1.2) / .6);
-    q('lamp').setAttribute('opacity', lamp); q('glow').setAttribute('opacity', lamp * .9);
-    q('window').setAttribute('opacity', lerp(WIN) * (.9 + .1 * Math.sin(s * 13)));
-    q('sails').setAttribute('transform', `rotate(${Math.sin(s * 1.7) * 6} 266 104)`);       // creaking windmill
-    q('boughs').setAttribute('transform', `rotate(${Math.sin(s * 2.1) * 1.4} 320 200)`);    // swaying tree
-    q('grass').setAttribute('transform', `translate(0 255) skewX(${Math.sin(s * 2.6) * 3}) translate(0 -255)`);
-    // crows: flapping wings, slow glide across the sky (they appear once the scene is drawn)
-    const cr = cl((s - 1.0) / .6);
-    root.querySelectorAll('[data-crow]').forEach(p => { const [x0, y0, sp, ph] = CROWS[+p.dataset.crow];
-      const x = x0 - s * 9 * sp, y = y0 + Math.sin(s * 1.3 + ph) * 3, f = Math.sin(s * 9 * sp + ph) * 4;
-      p.setAttribute('d', `M${(x - 6).toFixed(1)} ${(y - f).toFixed(1)} Q${(x - 3).toFixed(1)} ${(y - f * .3 - 1).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)} Q${(x + 3).toFixed(1)} ${(y - f * .3 - 1).toFixed(1)} ${(x + 6).toFixed(1)} ${(y - f).toFixed(1)}`);
-      p.setAttribute('opacity', cr); });
-    const pf = Math.sin(s * 5) > .7 ? 2 : 0;                          // the perched crow ruffles now and then
-    q('perch').setAttribute('d', `M326 172 q2 -4 6 -3 l3 1 l-3 1 q-1 3 -6 1 z M328 168 l${pf ? -3 : -2} ${pf ? -3 : -1}`);
-    q('band').setAttribute('opacity', .82 * cl((s - 3.9) / .6)); q('title').setAttribute('opacity', cl((s - 4.0) / .8));
-  }
-  return { svg, frame, D, STYLES: Object.keys(ST) };
-})();
-
 let introRun = null;
 function playIntro(group) {
   const sec = INTRO_SECS[group]; if (!sec) return;
   introsSeen.add(group); storeSaved('intros', [...introsSeen]);
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (introRun) introRun.close(true);
   let box = document.getElementById('intro');
   if (!box) { box = document.createElement('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); document.body.appendChild(box); }
-  box.innerHTML = INTRO.svg(sec[1]) + '<span class="skip">Click or press any key to continue</span>';
+  box.innerHTML = '<div class="frame"><video muted playsinline preload="auto" aria-hidden="true"></video><div class="ititle"><span></span></div></div><span class="skip">Click or press any key to continue</span>';
+  const v = box.querySelector('video'), title = box.querySelector('.ititle');
+  title.firstChild.textContent = sec[1];
   box.setAttribute('aria-label', sec[1]); box.hidden = false; box.classList.remove('out');
-  const t0 = performance.now(), D = INTRO.D * 1000, HOLD = 700;
-  const close = () => { if (!introRun) return; cancelAnimationFrame(introRun.raf); removeEventListener('keydown', key, true); introRun = null;
-    box.classList.add('out'); setTimeout(() => { box.hidden = true; }, 450); };
+  let done = false;
+  const close = now => { if (done) return; done = true; introRun = null; removeEventListener('keydown', key, true);
+    v.pause(); if (now) { box.hidden = true; return; } box.classList.add('out'); setTimeout(() => { if (!introRun) box.hidden = true; }, 450); };
   const key = e => { e.preventDefault(); e.stopPropagation(); close(); };
-  if (introRun) { cancelAnimationFrame(introRun.raf); removeEventListener('keydown', introRun.key, true); }
-  introRun = { raf: 0, key };
-  box.onclick = close; addEventListener('keydown', key, true);
-  const step = now => { INTRO.frame(box, sec[0], Math.min(D, now - t0) / 1000);
-    if (now - t0 < D + HOLD) introRun.raf = requestAnimationFrame(step); else close(); };
-  introRun.raf = requestAnimationFrame(step);
+  introRun = { close };
+  box.onclick = () => close(); addEventListener('keydown', key, true);
+  v.addEventListener('timeupdate', () => { if (v.currentTime >= INTRO_TITLE_AT) title.classList.add('on'); });
+  v.addEventListener('ended', () => close());
+  v.addEventListener('error', () => close(true));
+  v.src = `intro/section-${sec[0]}.mp4`;
+  const p = v.play(); if (p && p.catch) p.catch(() => close(true));
 }
 function maybeIntro(group) {
   if (MODE !== 'game' || DEBUG || !INTRO_SECS[group] || introsSeen.has(group)) return;
