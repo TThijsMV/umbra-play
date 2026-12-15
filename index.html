@@ -1156,7 +1156,14 @@ function maybeIntro(group) {
   playIntro(group);
 }
 
+// Moving to a panel in another part or section folds the previous ones away: the list goes back to
+// showing only the section and part that hold the current panel (choices within one part are kept).
+const placeOf = L => `${L.sec}:${POOL[L.si].part || 0}`;
+let lastPlace = null;                      // null until the first panel is loaded, so a reload keeps the saved folds
 function load(i) {
+  const place = placeOf(LEVELS[i]);
+  if (lastPlace !== null && place !== lastPlace) { folds = {}; storeSaved('folds', folds); }
+  lastPlace = place;
   idx = i; const Lv = LEVELS[i];
   B = buildLevel(Lv);
   COLOURPANEL = Lv.lamps.some(l => l[2] !== 'W') || Lv.targets.length > 0 || (Lv.filters || []).length > 0 ||
