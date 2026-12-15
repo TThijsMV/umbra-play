@@ -991,6 +991,14 @@ svg.addEventListener('keydown', e => {
   } else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
   else if (e.key === 'Escape') { reset(); }
 });
+// A solved panel: Enter goes on to the next one (from the board, or when nothing else has focus;
+// a focused button keeps its own Enter).
+document.addEventListener('keydown', e => {
+  if (MODE !== 'game' || e.key !== 'Enter' || state !== 'win' || e.repeat) return;
+  if (e.target !== svg && e.target !== document.body) return;
+  if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
+  e.preventDefault(); $('next').click();
+});
 
 function undo() { if (path.length > 1 && state !== 'win') { touch(); visited.delete(nk(path.pop())); update(); } }
 function reset() { path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
@@ -1171,8 +1179,11 @@ const placeOf = L => `${L.sec}:${POOL[L.si].part || 0}`;
 let lastPlace = null;                      // null until the first panel is loaded, so a reload keeps the saved folds
 function load(i) {
   const place = placeOf(LEVELS[i]);
-  if (lastPlace !== null && place !== lastPlace) { folds = {}; storeSaved('folds', folds); }
+  const first = lastPlace === null;
+  if (!first && place !== lastPlace) { folds = {}; storeSaved('folds', folds); }
   lastPlace = place;
+  // after Next, Previous or a pick from the list the board takes the keyboard, so the arrow keys work at once
+  if (!first && MODE === 'game') setTimeout(() => { try { svg.focus({ preventScroll: true }); } catch (e) { svg.focus(); } }, 0);
   idx = i; const Lv = LEVELS[i];
   B = buildLevel(Lv);
   COLOURPANEL = Lv.lamps.some(l => l[2] !== 'W') || Lv.targets.length > 0 || (Lv.filters || []).length > 0 ||
