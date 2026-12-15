@@ -1158,6 +1158,13 @@ function maybeIntro(group) {
 
 // Moving to a panel in another part or section folds the previous ones away: the list goes back to
 // showing only the section and part that hold the current panel (choices within one part are kept).
+// "Rules on this panel" is open by default on every panel (tutorials too) and folds only when the
+// player folds it; that choice is remembered (also across parts, sections and reloads) until they open it again.
+let rulesOpen = loadSaved('rules', true, v => typeof v === 'boolean');
+$('rules').addEventListener('toggle', () => {
+  if ($('rules').open === rulesOpen) return;          // our own reset on load, not the player
+  rulesOpen = $('rules').open; storeSaved('rules', rulesOpen);
+});
 const placeOf = L => `${L.sec}:${POOL[L.si].part || 0}`;
 let lastPlace = null;                      // null until the first panel is loaded, so a reload keeps the saved folds
 function load(i) {
@@ -1181,7 +1188,7 @@ function load(i) {
   if (DEBUG) showCalc(Lv);
   $('rulelist').innerHTML = rulesFor(Lv);
   // Tutorials teach by doing, as in The Witness: the rules start folded away there.
-  $('rules').open = Lv.group !== 'learn';
+  $('rules').open = rulesOpen;
   setMsg(solved.has(Lv.key) ? 'Already solved. Start at the circle to play again.' : 'Start at the circle.');
   renderSets();
   if (DEBUG && (B.L.solution || []).length) {
