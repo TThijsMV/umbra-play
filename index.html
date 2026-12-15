@@ -1150,14 +1150,55 @@ const INTRO = (() => {
   const corona = Array.from({length: 32}, (_, i) => { const a = i * Math.PI / 16, r1 = 46, r2 = 58 + (i % 3) * 9 + (i % 5); return `M${(200 + r1 * Math.cos(a)).toFixed(1)} ${(86 + r1 * Math.sin(a)).toFixed(1)} L${(200 + r2 * Math.cos(a)).toFixed(1)} ${(86 + r2 * Math.sin(a)).toFixed(1)}`; }).join(' ');
   const CROWS = [[110, 46, 1.0, 0], [134, 36, .8, 1.3], [300, 56, 1.1, .6], [322, 44, .9, 2.1], [168, 28, .7, 3.0]];
 
-  function svg(name) {
-    return `<svg viewBox="0 0 400 260" role="img" aria-label="${name}"><defs>
-<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence data-seed type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
-<filter id="igrain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0.18  0 0 0 0 0.15  0 0 0 0 0.12  0 0 0 0.11 0"/></filter>
-<pattern id="ih1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="5" stroke="${INK}" stroke-width="1.1"/></pattern>
+  // ---- drawing styles: pencil (the game), graphite, charcoal, mixed (charcoal shading, graphite lines) ----
+  const PEN = {  // the line filter: wobble ("boil") + paper-tooth breaks
+    pencil: '<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence data-seed type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>',
+    graphite: '<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence data-seed type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="1.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.25" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>',
+    charcoal: '<filter id="ipen" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation=".45" result="s"/><feTurbulence data-seed type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="s" in2="w" scale="3.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.4" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>',
+  };
+  const TONE = {  // shading: graphite = fine hatching rubbed soft; charcoal = smudged masses
+    graphite: '<filter id="itone" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".55" result="b"/><feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="2" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.0 0 0 0 2.1" result="m"/><feComposite in="b" in2="m" operator="in"/></filter>'
+      + '<pattern id="ih1" width="2.3" height="2.3" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="2.3" stroke="#3b3e44" stroke-width="1.2"/></pattern>'
+      + '<pattern id="ih2" width="2.3" height="2.3" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="2.3" stroke="#3b3e44" stroke-width="1.2"/></pattern>'
+      + '<pattern id="ih3" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(80)"><line x1="0" y1="0" x2="0" y2="2.2" stroke="#3b3e44" stroke-width=".85"/></pattern>',
+    charcoal: '<filter id="itone" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.016 0.06" numOctaves="4" seed="3" result="n1"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="8" result="n2"/><feColorMatrix in="n1" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.95" result="m1"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.7" result="m2"/><feComposite in="m1" in2="m2" operator="arithmetic" k1="1" result="m"/><feComposite in="b" in2="m" operator="in"/></filter>'
+      + '<linearGradient id="ih1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1917"/><stop offset="1" stop-color="#1b1917" stop-opacity=".55"/></linearGradient>'
+      + '<linearGradient id="ih2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1917" stop-opacity=".5"/><stop offset="1" stop-color="#1b1917"/></linearGradient>'
+      + '<linearGradient id="ih3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1917" stop-opacity=".6"/><stop offset="1" stop-color="#1b1917" stop-opacity=".35"/></linearGradient>',
+  };
+  const GRAIN = c => `<filter id="igrain"><feTurbulence type="fractalNoise" baseFrequency="${c[0]}" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 ${c[1]}  0 0 0 0 ${c[2]}  0 0 0 0 ${c[3]}  0 0 0 ${c[4]} 0"/></filter>`;
+  const TOOTH = paper => `<filter id="itooth" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.35" numOctaves="2" seed="21"/><feColorMatrix type="matrix" values="0 0 0 0 ${paper[0]}  0 0 0 0 ${paper[1]}  0 0 0 0 ${paper[2]}  5 0 0 0 -3.6"/></filter><filter id="ismudge" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>`;
+  const ST = {
+    pencil:   { pen: 'pencil',   tone: null,       grain: [0.9, .18, .15, .12, .11], sw: 1,   map: {} },
+    graphite: { pen: 'graphite', tone: 'graphite', grain: [1.1, .25, .26, .28, .10], sw: .8,  tooth: [.93, .925, .905],
+      map: { '#2f271f': '#3b3e44', '#ece3cf': '#eeece7', '#f6efdc': '#fbfaf7', '#f6e7b8': '#efe2bd', '#efe7d4': '#f4f2ed', '#e8dec8': '#e4e2dd', '#e3d8bf': '#dcdad4', '#e8dfc9': '#e8e6e1' } },
+    charcoal: { pen: 'charcoal', tone: 'charcoal', grain: [0.7, .1, .09, .08, .2], sw: 2.1, tooth: [.92, .9, .86],
+      map: { '#2f271f': '#1b1917', '#ece3cf': '#e6e0d3', '#f6efdc': '#f6f2e8', '#f6e7b8': '#ecd9a6', '#efe7d4': '#ece6da', '#e8dec8': '#d8d2c5', '#e3d8bf': '#cec7b9', '#e8dfc9': '#dcd6c9' } },
+    mixed:    { pen: 'graphite', tone: 'charcoal', grain: [0.7, .1, .09, .08, .17], sw: .9, tooth: [.92, .9, .86],
+      map: { '#2f271f': '#2c2d31', '#ece3cf': '#e6e0d3', '#f6efdc': '#f6f2e8', '#f6e7b8': '#ecd9a6', '#efe7d4': '#ece6da', '#e8dec8': '#d8d2c5', '#e3d8bf': '#cec7b9', '#e8dfc9': '#dcd6c9' } },
+  };
+  const PENCIL_REST = `<pattern id="ih1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="5" stroke="${INK}" stroke-width="1.1"/></pattern>
 <pattern id="ih2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="5" stroke="${INK}" stroke-width="1"/></pattern>
 <pattern id="ih3" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><line x1="0" y1="0" x2="0" y2="4" stroke="${INK}" stroke-width="1"/></pattern>
-<clipPath id="isky"><rect width="400" height="150"/></clipPath><radialGradient id="iglow"><stop offset="0" stop-color="${WARM}" stop-opacity=".95"/><stop offset="1" stop-color="${WARM}" stop-opacity="0"/></radialGradient>
+`;
+  function defs(style) {
+    const t = ST[style] || ST.pencil;
+    if (!t.tone) return PEN.pencil + GRAIN(t.grain) + PENCIL_REST;
+    return PEN[t.pen] + GRAIN(t.grain) + TONE[t.tone] + TOOTH(t.tooth);
+  }
+  function restyle(svg, style) {
+    const t = ST[style]; if (!t || style === 'pencil') return svg;
+    let s = svg.replace(/#[0-9a-f]{6}/g, c => t.map[c] || c);
+    s = s.replace(/stroke-width="([\d.]+)"/g, (m, w) => +w < 3 ? `stroke-width="${(+w * t.sw).toFixed(2)}"` : m);
+    s = s.replace(/fill="url\(#ih(\d)\)"/g, 'filter="url(#itone)" fill="url(#ih$1)"');
+    s = s.replace(/<path data-i="mist(\d)"/g, '<path filter="url(#ismudge)" data-i="mist$1"');
+    s = s.replace('<rect data-i="sky" width="400" height="170"', '<rect data-i="sky" x="-20" y="-20" width="440" height="190"');
+    return s;
+  }
+
+  function svg(name, style = 'pencil') {
+    const out = `<svg viewBox="0 0 400 260" role="img" aria-label="${name}"><defs>
+${defs(style)}<clipPath id="isky"><rect width="400" height="150"/></clipPath><radialGradient id="iglow"><stop offset="0" stop-color="${WARM}" stop-opacity=".95"/><stop offset="1" stop-color="${WARM}" stop-opacity="0"/></radialGradient>
 </defs><rect width="400" height="260" fill="${PAPER}"/><rect width="400" height="260" filter="url(#igrain)"/>
 <g filter="url(#ipen)" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round">
 <rect data-i="sky" width="400" height="170" fill="url(#ih1)" stroke="none" opacity="0"/><rect data-i="sky2" width="400" height="60" fill="url(#ih2)" stroke="none" opacity="0"/>
@@ -1188,8 +1229,9 @@ ${F(.74, 'M30 222 q8 -10 18 -2 q4 6 -2 8 h-14 z M352 238 q6 -8 14 -1 q3 5 -2 7 h
 <g data-i="grass">${L(.78, grass, .8)}</g>
 <path data-i="land" d="${land}" fill="url(#ih2)" stroke="none" opacity="0"/>
 <path data-i="mist2" d="M-20 236 q30 -8 60 -2 M280 244 q40 -6 80 0 M150 196 q24 -5 48 0" stroke="#efe7d4" stroke-width="6" opacity="0"/>
-</g><rect data-i="band" x="118" y="211" width="164" height="36" rx="4" fill="${PAPER}" opacity="0"/>
+</g>${style === 'pencil' ? '' : '<rect x="-10" y="-10" width="420" height="280" filter="url(#itooth)"/>'}<rect data-i="band" x="118" y="211" width="164" height="36" rx="4" fill="${PAPER}" opacity="0"/>
 <text data-i="title" x="200" y="237" text-anchor="middle" font-size="30" opacity="0" fill="${INK}" style="font-family:'IM Fell English','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif">${name}</text></svg>`;
+    return restyle(out, style);
   }
 
   // frame at time s (seconds); st = section 0..3
@@ -1229,7 +1271,7 @@ ${F(.74, 'M30 222 q8 -10 18 -2 q4 6 -2 8 h-14 z M352 238 q6 -8 14 -1 q3 5 -2 7 h
     q('perch').setAttribute('d', `M326 172 q2 -4 6 -3 l3 1 l-3 1 q-1 3 -6 1 z M328 168 l${pf ? -3 : -2} ${pf ? -3 : -1}`);
     q('band').setAttribute('opacity', .82 * cl((s - 3.9) / .6)); q('title').setAttribute('opacity', cl((s - 4.0) / .8));
   }
-  return { svg, frame, D };
+  return { svg, frame, D, STYLES: Object.keys(ST) };
 })();
 
 let introRun = null;
