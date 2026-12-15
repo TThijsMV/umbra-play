@@ -1022,7 +1022,7 @@ function rulesFor(Lv) {
   r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + lampSVG(50, 50, 'W', null, false)), '<b>Lamps</b> shine in four straight lines until your line or the edge stops them.']);
   if (Lv.eyes.some(e => e[2])) r.push([mini(eyeSVG(50, 50, true)), '<b>Open eye</b>: this cell must be lit.']);
   if (Lv.eyes.some(e => !e[2])) r.push([mini(eyeSVG(50, 50, false)), '<b>Shut eye</b>: this cell must be in shadow.']);
-  if (Lv.numbers.length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + lampSVG(50, 50, 'W', 3, false)), '<b>Number</b>: this lamp lights exactly that many cells.']);
+  if (Lv.numbers.length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + lampSVG(50, 50, 'W', 3, false)), '<b>Number</b>: this lamp lights exactly that many other cells.']);
   if (Lv.rivals.length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + lampSVG(50, 50, 'W', null, true)), '<b>Rivals</b>: lamps joined by a dotted thread must not light each other.']);
   if (Lv.sun) r.push([mini(`<circle cx="50" cy="26" r="13" fill="#ffc861"/><path d="M30 52 L40 64 L50 52Z M50 52 L60 64 L70 52Z" fill="#ffc861"/><rect x="18" y="72" width="64" height="18" rx="3" fill="#f5dc9f"/>`), '<b>Sun</b>: shines straight in from its side along every row or column, until your line stops it. Your line on the sun\'s edge of the board blocks it too.']);
   if ((Lv.crystals || []).length) r.push([mini(`<rect width="100" height="100" fill="#ffdfa6"/>` + crystalSVG(50, 50, 7)), '<b>Relay crystal</b>: has no light of its own. When light reaches it, it sends that light on in all four directions, in exactly the colours that arrived. Each lit crystal counts as one more source for brightness.']);
