@@ -1021,7 +1021,15 @@ document.addEventListener('keydown', e => {
 function undo() { if (path.length > 1 && state !== 'win') { touch(); visited.delete(nk(path.pop())); update(); } }
 function reset() { path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
 $('undo').onclick = undo;
-$('reset').onclick = reset;
+// Clear (button or Escape) hands the keyboard back to the board, so the arrow keys work at once
+const focusBoard = () => { try { svg.focus({ preventScroll: true }); } catch (e) { svg.focus(); } };
+$('reset').onclick = () => { reset(); focusBoard(); };
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.target === svg || e.defaultPrevented) return;
+  if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, dialog, [role=dialog]')) return;
+  e.preventDefault(); reset(); focusBoard();
+});
 let revealArmed = false;
 $('reveal').onclick = () => {
   if (!revealArmed) { revealArmed = true; $('reveal').textContent = 'Sure? Click again'; setTimeout(() => { revealArmed = false; $('reveal').textContent = 'Show answer'; }, 3000); return; }
