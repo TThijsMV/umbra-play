@@ -1219,7 +1219,10 @@ function playIntro(group) {
   if (introRun) introRun.close(true);
   let box = document.getElementById('intro');
   if (!box) { box = document.createElement('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); document.body.appendChild(box); }
-  box.innerHTML = '<div class="frame"><video muted playsinline preload="auto" aria-hidden="true"></video><div class="ititle"><span></span></div></div><span class="skip">Click or press any key to continue</span>';
+  box.innerHTML = '<div class="frame"><video muted playsinline preload="auto" aria-hidden="true"></video><div class="ititle"><span></span></div></div><span class="skip"></span>';
+  // Touch screens (phones, tablets) get the touch wording; mouse and keyboard get the other.
+  box.querySelector('.skip').textContent = window.matchMedia && matchMedia('(pointer: coarse)').matches
+    ? 'Touch to continue' : 'Press any key or click to continue';
   const v = box.querySelector('video'), title = box.querySelector('.ititle');
   title.firstChild.textContent = sec[1];
   box.setAttribute('aria-label', sec[1]); box.hidden = false; box.classList.remove('out');
