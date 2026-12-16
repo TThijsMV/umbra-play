@@ -727,22 +727,49 @@ function arrowHits(e) {
   }
   return false;
 }
+/* How far a filter's end post stays from a node (drawing audit, 16 Dec 2026): clear of the end nub and of
+   the post of another filter meeting this one at the same corner. Elsewhere the post's outer edge sits 4 px
+   from the node, as before. A post at the start node stays under the start circle (user choice: moving it
+   clear was tried and rejected). */
+function postClear(n) {
+  let c = 4;
+  if (same(n, B.end)) c = Math.max(c, 12);        // end nub (18 wide)
+  let meet = 0;
+  for (const f of B.filters.keys()) if (edgeNodes(f).some(m => same(m, n))) meet++;
+  if (meet > 1) c = Math.max(c, 14);              // two filters' posts would pile up at this corner
+  return c;
+}
+// Along-groove positions (from the groove's middle, toward its lower / higher end) of a filter's two posts.
+function filterPosts(e) {
+  const [a, b] = edgeNodes(e), lo = a[0] + a[1] < b[0] + b[1] ? a : b, hi = lo === a ? b : a;
+  return [-(C / 2 - postClear(lo) - 6), C / 2 - postClear(hi) - 6];
+}
 function filterSVG(e, k) {
   const [a, b] = edgeNodes(e), [x1, y1] = P(a), [x2, y2] = P(b);
   const vert = a[0] === b[0], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, bit = { R: 1, G: 2, B: 4 }[k];
-  const L = 76, T = 18;
-  const [w, h] = vert ? [T, L] : [L, T];
-  let s = `<rect x="${mx - w / 2}" y="${my - h / 2}" width="${w}" height="${h}" rx="3" fill="${PRIM[bit]}"/>`;
-  s += vert ? `<line x1="${mx - 4}" y1="${my - 30}" x2="${mx + 4}" y2="${my - 20}" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>`
-            : `<line x1="${mx - 30}" y1="${my + 4}" x2="${mx - 20}" y2="${my - 4}" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>`;
-  for (const t of [-1, 1]) {
-    const [px, py] = vert ? [mx, my + t * (L / 2 + 2)] : [mx + t * (L / 2 + 2), my];
-    const [pw, ph] = vert ? [26, 12] : [12, 26];
+  const T = 18, [t0, t1] = filterPosts(e), g0 = t0 + 2, g1 = t1 - 2;   // glass runs between the posts
+  const at = t => vert ? [mx, my + t] : [mx + t, my];
+  let s = vert ? `<rect x="${mx - T / 2}" y="${my + g0}" width="${T}" height="${g1 - g0}" rx="3" fill="${PRIM[bit]}"/>`
+               : `<rect x="${mx + g0}" y="${my - T / 2}" width="${g1 - g0}" height="${T}" rx="3" fill="${PRIM[bit]}"/>`;
+  // the glint on the longer stretch of glass, so the badge never sits on it
+  const gs = -g0 >= g1 ? g0 + 8 : g1 - 18, [gx, gy] = at(gs);
+  s += vert ? `<line x1="${gx - 4}" y1="${gy}" x2="${gx + 4}" y2="${gy + 10}" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>`
+            : `<line x1="${gx}" y1="${gy + 4}" x2="${gx + 10}" y2="${gy - 4}" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>`;
+  for (const t of [t0, t1]) {
+    const [px, py] = at(t), [pw, ph] = vert ? [26, 12] : [12, 26];
     s += `<rect x="${px - pw / 2}" y="${py - ph / 2}" width="${pw}" height="${ph}" rx="3" fill="#3a4b47" stroke="#0e1716" stroke-width="1.5"/>`;
   }
-  const sh = slideFor(e), bx = vert ? mx : mx + sh, by = vert ? my + sh : my;   // badge clear of an arrow
-  s += `<circle cx="${bx}" cy="${by}" r="16" fill="${PRIM[bit]}" stroke="#0e1716" stroke-width="1.5"/><circle cx="${bx}" cy="${by}" r="11.5" fill="#0e1716"/>`;
-  return s + segmentsSVG(bx, by, 9.5, bit, 1.2);
+  return s;
+}
+/* The colour badge, drawn in its own layer above the clues, lamps and crystals, so a lamp's ray or a
+   crystal's tick ends under the badge instead of cutting into it. It sits between the two posts, and
+   slides along the groove clear of a directional lamp's arrow. */
+function filterBadgeSVG(e, k) {
+  const [a, b] = edgeNodes(e), [x1, y1] = P(a), [x2, y2] = P(b), vert = a[0] === b[0], bit = { R: 1, G: 2, B: 4 }[k];
+  const [t0, t1] = filterPosts(e), sh = (t0 + t1) / 2 + slideFor(e);
+  const bx = (x1 + x2) / 2 + (vert ? 0 : sh), by = (y1 + y2) / 2 + (vert ? sh : 0);
+  return `<circle cx="${bx}" cy="${by}" r="16" fill="${PRIM[bit]}" stroke="#0e1716" stroke-width="1.5"/><circle cx="${bx}" cy="${by}" r="11.5" fill="#0e1716"/>` +
+         segmentsSVG(bx, by, 9.5, bit, 1.2);
 }
 /* Lock: open = the groove glows with a small keyhole dot on it; shut = a metal plate with a keyhole.
    Both stay on the groove, so a lock never covers a clue or another lock (user choice B). */
@@ -821,6 +848,7 @@ function drawBoard() {
   for (const [k, c] of B.cpools) { const [cx, cy] = cc(parse(k)); s += `<g id="s${k.replace(',', '_')}">${cpoolSVG(cx, cy, c.m, c.n)}</g>`; }
   for (const [k, c] of (B.cchambers || [])) { const [cx, cy] = cc(parse(k)); s += `<g id="s${k.replace(',', '_')}">${cchamberSVG(cx, cy, c.m, c.n)}</g>`; }
   s += '<g id="crystals"></g>';   // drawn live in update(): dormant or lit in the colours that reach them
+  for (const [e, k] of B.filters) s += filterBadgeSVG(e, k);   // filter badges above clues and crystals
   s += '<g id="locks"></g>';   // drawn live in update(), above the clues: open or shut depending on the light
   svg.innerHTML = s;
 }
