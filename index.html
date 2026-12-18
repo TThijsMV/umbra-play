@@ -38,11 +38,25 @@ header .wrap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700;letter-spacing:.02em}
 h1 .subtitle{display:block;font-weight:500;font-size:.36em;letter-spacing:.32em;text-transform:uppercase;color:light-dark(#8a5c14,#e9bd6a);margin-top:.35em}
 h1 .demotag{display:inline-block;vertical-align:middle;margin-left:.45em;padding:.1em .5em;border-radius:8px;font-size:.36em;font-weight:500;letter-spacing:.06em;background:var(--warm);color:#5a4210}
-header p{margin:0;color:var(--soft);font-size:17px}
-.modes{margin-left:auto;align-self:center;display:inline-flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:14px}
-.modes button{min-height:38px;border:0;border-radius:11px;background:transparent;color:var(--soft);padding:0 18px}
+header p{margin:0;color:var(--soft);font-size:17px;flex:1 1 280px;max-width:520px}
+.hdright{margin-left:auto;align-self:center;display:flex;align-items:center;gap:10px}
+.modes{display:inline-flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:14px}
+.modes button{min-height:38px;border:0;border-radius:11px;background:transparent;color:var(--soft);padding:0 16px}
 .modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.soundbtn{align-self:center;margin-left:8px;width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--soft);padding:0}
+.createbar .wrap{display:flex;flex-direction:column;gap:12px}
+.cgroup{display:flex;flex-direction:column;gap:6px}.clabel{font-weight:600}.clabel small{font-weight:400;color:var(--soft);margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button[aria-pressed=true]:disabled{opacity:.7;cursor:default}
+.chips button:disabled:not([aria-pressed=true]){color:var(--soft);opacity:.55;cursor:not-allowed}
+.chips button .lockicon{width:12px;height:12px;margin-left:6px;vertical-align:-1px}
+.chips .dots{display:inline-flex;gap:3px;vertical-align:middle}.chips .dots i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.cstat{color:var(--soft)}
+.ccode{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.ccode input{width:7.5em;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-transform:uppercase}
+.ccode button{min-height:40px}
+body.create .setsband,body.create #prev{display:none}
+.soundbtn{align-self:center;width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--soft);padding:0}
 .soundbtn:hover{color:var(--ink)}.soundbtn[aria-pressed=false] .on,.soundbtn[aria-pressed=true] .off{display:none}
 body.editor-page .soundbtn{display:none}
 .challengespage h2{margin:0 0 6px;font-size:28px}.challengespage p{margin:0;color:var(--soft)}
@@ -145,12 +159,24 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 <header class="band"><div class="wrap">
   <h1>Umbra<span class="subtitle">Draw the Dark</span></h1>
   <p>Cast shadows by drawing one line from the circle to the end.</p>
-  <div class="modes" role="group" aria-label="Mode"><button id="mode-story" aria-pressed="true">Story</button><button id="mode-challenges" aria-pressed="false">Challenges</button></div>
-  <button id="sound" class="soundbtn" aria-pressed="true" aria-label="Sound" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9l6 6M22 9l-6 6"/></g></svg></button>
+  <div class="hdright"><div class="modes" role="group" aria-label="Mode"><button id="mode-story" aria-pressed="true">Story</button><button id="mode-challenges" aria-pressed="false">Challenges</button><button id="mode-create" aria-pressed="false">Create</button></div>
+  <button id="sound" class="soundbtn" aria-pressed="true" aria-label="Sound" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9l6 6M22 9l-6 6"/></g></svg></button></div>
 </div></header>
 <section class="band challengespage" id="challengespage" hidden style="padding-top:0"><div class="wrap">
   <h2>Challenges</h2>
   <p>Panels built on just one, two or three ideas. Coming soon.</p>
+</div></section>
+
+<section class="band createbar" id="createbar" hidden style="padding-top:0"><div class="wrap">
+  <div class="cgroup"><span class="clabel" id="cl-size">Size</span><div class="chips" id="c-size" role="group" aria-labelledby="cl-size"></div></div>
+  <div class="cgroup"><span class="clabel" id="cl-con">Concepts <small>up to four; none picked means any you have learned</small></span><div class="chips" id="c-con" role="group" aria-labelledby="cl-con"></div></div>
+  <div class="cgroup"><span class="clabel" id="cl-dif">Difficulty</span><div class="chips" id="c-dif" role="group" aria-labelledby="cl-dif"></div></div>
+  <div class="crow"><button id="c-go" class="primary">Generate</button><span class="cstat" id="c-stat" aria-live="polite"></span>
+    <form id="c-codeform" class="ccode"><label for="c-code">Code</label><input id="c-code" maxlength="8" placeholder="S-0412" autocomplete="off" spellcheck="false"><button type="submit">Play</button></form></div>
+</div></section>
+<section class="band challengespage" id="createpage" hidden style="padding-top:0"><div class="wrap">
+  <h2>Create</h2>
+  <p>Generate your own panels from the ideas you have learned. Coming in the full game.</p>
 </div></section>
 
 <main class="band" style="padding-top:0"><div class="wrap stage">
@@ -1090,10 +1116,10 @@ $('reveal').onclick = () => {
 };
 // Next / Previous stay inside the current mode (Story or Challenges).
 const CHALLENGE_IDS = ['challenges', 'homage'];
-const modeOf = L => (L && CHALLENGE_IDS.includes(L.group)) ? 'challenges' : 'story';
+const modeOf = L => (L && L.group === 'create') ? 'create' : (L && CHALLENGE_IDS.includes(L.group)) ? 'challenges' : 'story';
 const inMode = () => LEVELS.map((L, i) => i).filter(i => modeOf(LEVELS[i]) === curMode);
 function modeStep(d) { const m = inMode(); if (!m.length) return; const k = m.indexOf(idx); return m[((k < 0 ? 0 : k + d) + m.length) % m.length]; }
-$('next').onclick = () => { const m = inMode(); if (DEMO && idx === m[m.length - 1]) return demoCard('end'); load(modeStep(1)); };
+$('next').onclick = () => { if (curMode === 'create') return createNext(); const m = inMode(); if (DEMO && idx === m[m.length - 1]) return demoCard('end'); load(modeStep(1)); };
 $('prev').onclick = () => load(modeStep(-1));
 
 /* ---------- levels ---------- */
@@ -1138,19 +1164,26 @@ let curMode = 'story';
 const lastIn = {};
 function setMode(m, boot) {
   if (curMode !== m && LEVELS[idx]) lastIn[curMode] = idx;
-  curMode = m === 'challenges' ? 'challenges' : 'story';
-  const chal = curMode === 'challenges', empty = chal && !LEVELS.some(L => CHALLENGE_IDS.includes(L.group));
+  curMode = m === 'challenges' ? 'challenges' : m === 'create' ? 'create' : 'story';
+  const chal = curMode === 'challenges', create = curMode === 'create';
+  const empty = (chal && !LEVELS.some(L => CHALLENGE_IDS.includes(L.group))) || (create && DEMO);
   document.body.classList.toggle('challenges', empty);
-  $('challengespage').hidden = !empty;
-  $('mode-story').setAttribute('aria-pressed', String(!chal));
+  document.body.classList.toggle('create', create && !DEMO);
+  $('challengespage').hidden = !(empty && chal);
+  $('createpage').hidden = !(empty && create);
+  $('createbar').hidden = !(create && !DEMO);
+  $('mode-story').setAttribute('aria-pressed', String(curMode === 'story'));
   $('mode-challenges').setAttribute('aria-pressed', String(chal));
-  storeSaved('mode', curMode);
+  $('mode-create').setAttribute('aria-pressed', String(create));
+  if (!create) storeSaved('mode', curMode);           // Create is never restored on start: it needs the bank first
   if (boot || empty) { if (!boot) renderSets(); return; }
+  if (create) return enterCreate();
   const m2 = inMode(), here = lastIn[curMode];
   load(here !== undefined ? here : (m2.find(i => !solved.has(LEVELS[i].key)) ?? m2[0]));
 }
 $('mode-story').addEventListener('click', () => setMode('story'));
 $('mode-challenges').addEventListener('click', () => setMode('challenges'));
+$('mode-create').addEventListener('click', () => setMode('create'));
 if (MODE === 'game') setMode(loadSaved('mode', 'story', v => v === 'story' || v === 'challenges'), true);
 const isOpen = (k, holdsCurrent) => k in folds ? folds[k] : holdsCurrent;
 const LOCKICON = '<svg class="lockicon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -1256,6 +1289,90 @@ $('rules').addEventListener('toggle', () => {
 });
 const placeOf = L => `${L.sec}:${POOL[L.si].part || 0}`;
 let lastPlace = null;                      // null until the first panel is loaded, so a reload keeps the saved folds
+/* ---- Create: the player generates a panel. Panels come from a bank made offline (bank.js next to the page,
+   tools/bank_gen.py; sizes Tiny 4x3, Small 4x4, Medium 5x4, Large 5x5; every panel meets the game's rules).
+   A concept can be picked once its introduction chapter is finished; eyes are always in. Created panels
+   count only towards Create (progress keys create:<code>); the codes let players replay or share a panel. ---- */
+const CREATE_SIZES = [['4x3', 'Tiny'], ['4x4', 'Small'], ['5x4', 'Medium'], ['5x5', 'Large']];
+const CREATE_CONCEPTS = [['numbers', 'Numbers', 'Numbers'], ['brightness', 'Brightness', 'Brightness'], ['rivals', 'Rivals', 'Rivals'],
+  ['locks', 'Locks', 'Locks'], ['shadow pools', 'Shadow pools', 'Shadow pools'], ['chambers', 'Chambers', 'Chambers'],
+  ['counters', 'Counters', 'Counters'], ['one-way lamps', 'Directional lamps', 'Directional lamps'], ['sun', 'Sun', 'Sunlight'],
+  ['relay crystals', 'Relay crystals', 'Relay crystals'], ['colour', 'Colour', 'Colour'], ['filters', 'Filters', 'Filters'],
+  ['colour pools', 'Colour pools', 'Colour pools'], ['colour chambers', 'Colour chambers', 'Colour chambers'],
+  ['colour locks', 'Colour locks', 'Colour locks'], ['coloured crystals', 'Coloured crystals', 'Coloured crystals']];
+const createSizeName = sz => (CREATE_SIZES.find(x => x[0] === sz) || [, sz])[1];
+let CS = loadSaved('create', { size: '4x4', con: [], dif: 0 }, v => v && typeof v === 'object' && Array.isArray(v.con));
+let createSeen = new Set(loadSaved('create-seen', [], v => Array.isArray(v)));
+let BANK = null, createIdx = -1;
+const learnedIntro = name => { const ls = LEVELS.filter(L => L.group === 'learn' && (POOL[L.si].key || L.set) === name); /* key: the chapter's own name, before text.toml */ return ls.length > 0 && ls.every(L => solved.has(L.key)); };
+const knownConcepts = () => CREATE_CONCEPTS.filter(c => learnedIntro(c[2])).map(c => c[0]);
+function renderCreate() {
+  const know = new Set(knownConcepts());
+  CS.con = CS.con.filter(c => know.has(c));
+  $('c-size').innerHTML = CREATE_SIZES.map(([k, n]) => `<button type="button" data-size="${k}" aria-pressed="${CS.size === k}">${n} <small>${k.replace('x', '×')}</small></button>`).join('');
+  $('c-con').innerHTML = '<button type="button" disabled aria-pressed="true" title="Always part of the game">Eyes</button>' +
+    CREATE_CONCEPTS.map(([k, n, intro]) => know.has(k)
+      ? `<button type="button" data-con="${k}" aria-pressed="${CS.con.includes(k)}">${n}</button>`
+      : `<button type="button" disabled title="Finish the ${(TEXT.chapters || {})[intro] || intro} introduction to unlock">${n}${LOCKICON}</button>`).join('');
+  $('c-dif').innerHTML = `<button type="button" data-dif="0" aria-pressed="${!CS.dif}">Any</button>` +
+    [1, 2, 3, 4, 5].map(d => `<button type="button" data-dif="${d}" aria-pressed="${CS.dif === d}" aria-label="${d} of 5"><span class="dots">${'<i></i>'.repeat(d)}</span></button>`).join('');
+}
+$('createbar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.size) CS.size = b.dataset.size;
+  else if (b.dataset.dif !== undefined) CS.dif = +b.dataset.dif;
+  else if (b.dataset.con) {
+    const k = b.dataset.con;
+    if (CS.con.includes(k)) CS.con = CS.con.filter(x => x !== k);
+    else if (CS.con.length < 4) CS.con = [...CS.con, k];
+    else { $('c-stat').textContent = 'Up to four concepts at a time.'; return; }
+  } else return;
+  storeSaved('create', CS); renderCreate();
+});
+function loadBank(then) {
+  if (BANK) return then();
+  const done = () => { BANK = window.UMBRA_BANK || null; if (BANK) then(); else $('c-stat').textContent = 'The panel bank could not be loaded.'; };
+  if (window.UMBRA_BANK) return done();
+  $('c-stat').textContent = 'Loading panels…';
+  const sc = document.createElement('script'); sc.src = 'bank.js'; sc.onload = done; sc.onerror = done; document.head.appendChild(sc);
+}
+function playCreate(p) {
+  createSeen.add(p.id); storeSaved('create-seen', [...createSeen]);
+  let si = POOL.findIndex(x => x.group === 'create');
+  if (si < 0) { POOL.push({ name: 'Create', group: 'create', levels: [p] }); si = POOL.length - 1; } else POOL[si].levels = [p];
+  const L = Object.assign(norm(p), { set: 'Create', group: 'create', sec: 'create', si, li: 0, key: 'create:' + p.id });
+  if (createIdx < 0) { LEVELS.push(L); createIdx = LEVELS.length - 1; } else LEVELS[createIdx] = L;
+  load(createIdx);
+}
+function createNext() {
+  loadBank(() => {
+    const know = knownConcepts(), sel = CS.con.filter(c => know.includes(c)), allow = new Set(sel.length ? sel : know);
+    // the colour concepts (filters, colour pools, ...) build on plain colour, which comes along with them
+    if (sel.some(c => c === 'filters' || /^colou?r/.test(c)) && know.includes('colour')) allow.add('colour');
+    const match = BANK.panels.filter(p => p.size === CS.size && p.concepts.every(c => allow.has(c)) &&
+      (!sel.length || p.concepts.some(c => sel.includes(c))) && (!CS.dif || p.difficulty === CS.dif));
+    if (!match.length) { $('c-stat').textContent = 'No panel matches these settings yet. Try another size, difficulty or concept.'; return; }
+    const fresh = match.filter(p => !createSeen.has(p.id)), from = fresh.length ? fresh : match;
+    const p = from[Math.floor(Math.random() * from.length)];
+    playCreate(p);
+    const left = fresh.length ? fresh.length - 1 : 0;
+    $('c-stat').textContent = fresh.length ? `${left} more new ${left === 1 ? 'panel' : 'panels'} with these settings.` : 'You have seen every panel with these settings; repeating one.';
+  });
+}
+function enterCreate() {
+  renderCreate();
+  loadBank(() => { if (createIdx >= 0) load(createIdx); else createNext(); });
+}
+$('c-go').onclick = () => createNext();
+$('c-codeform').addEventListener('submit', e => {
+  e.preventDefault();
+  const code = $('c-code').value.trim().toUpperCase();
+  loadBank(() => {
+    const p = BANK.panels.find(x => x.id === code);
+    if (!p) { $('c-stat').textContent = `No panel has the code ${code || '(empty)'}.`; return; }
+    playCreate(p); $('c-stat').textContent = `Panel ${code}.`;
+  });
+});
 function load(i) {
   const place = placeOf(LEVELS[i]);
   const first = lastPlace === null;
@@ -1269,10 +1386,10 @@ function load(i) {
                 (Lv.cpools || []).length > 0 || (Lv.locks || []).some(l => l[2] !== 'W');
   path = []; visited = new Set(); tip = null; state = 'idle';
   drawBoard(); update();
-  const part = Lv.group === 'challenges' || Lv.group === 'homage' ? TEXT.sections[Lv.group] + ' · ' : POOL[Lv.si].part ? `Part ${POOL[Lv.si].part} · ` : '';
-  $('setname').textContent = `${part}${Lv.set} · ${Lv.li + 1} of ${POOL[Lv.si].levels.length}`;
+  const part = Lv.group === 'create' ? '' : Lv.group === 'challenges' || Lv.group === 'homage' ? TEXT.sections[Lv.group] + ' · ' : POOL[Lv.si].part ? `Part ${POOL[Lv.si].part} · ` : '';
+  $('setname').textContent = Lv.group === 'create' ? `Create · ${createSizeName(Lv.size)} · code ${Lv.id}` : `${part}${Lv.set} · ${Lv.li + 1} of ${POOL[Lv.si].levels.length}`;
   const named = Lv.group === 'learn';
-  $('title').textContent = named ? Lv.title : `${Lv.set} ${Lv.li + 1}`;
+  $('title').textContent = Lv.group === 'create' ? 'Your panel' : named ? Lv.title : `${Lv.set} ${Lv.li + 1}`;
   // Difficulty: 1-5 dots from the solver's weighted effort (see DIFFICULTY_BANDS in umbra/core.py).
   const dots = Lv.difficulty || 1;
   $('pips').innerHTML = 'Difficulty ' + [1, 2, 3, 4, 5].map(t => `<i class="${t <= dots ? 'on' : ''}"></i>`).join('');
@@ -1287,7 +1404,7 @@ function load(i) {
     path = solutionPath(B); visited = new Set(path.map(nk)); state = 'idle'; tip = null; update();
     setMsg('Debug: the answer is drawn. Clear to play it yourself.');
   }
-  if (location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
+  if (Lv.group !== 'create' && location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
   maybeIntro(Lv.sec);
 }
 // Debug: the panel's difficulty, worked out as in umbra/core.py (difficulty_of; bands 10, 28, 55, 95).
