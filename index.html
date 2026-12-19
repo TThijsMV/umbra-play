@@ -52,6 +52,7 @@ header p{margin:0;color:var(--soft);font-size:17px;flex:1 1 280px;max-width:520p
 .chips button:disabled:not([aria-pressed=true]){color:var(--soft);opacity:.55;cursor:not-allowed}
 .chips button .lockicon{width:12px;height:12px;margin-left:6px;vertical-align:-1px}
 .chips .dots{display:inline-flex;gap:3px;vertical-align:middle}.chips .dots i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.cquick{display:flex;flex-wrap:wrap;gap:4px 14px}.cquick button{border:0;background:none;padding:2px 0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:28px}.cquick button[aria-pressed=true]{color:var(--ink);text-decoration:none;font-weight:600}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.cstat{color:var(--soft)}
 .ccode{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.ccode input{width:7.5em;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-transform:uppercase}
 .ccode button{min-height:40px}
@@ -169,7 +170,7 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 
 <section class="band createbar" id="createbar" hidden style="padding-top:0"><div class="wrap">
   <div class="cgroup"><span class="clabel" id="cl-size">Size</span><div class="chips" id="c-size" role="group" aria-labelledby="cl-size"></div></div>
-  <div class="cgroup"><span class="clabel" id="cl-con">Concepts <small>up to four; none picked means any you have learned</small></span><div class="chips" id="c-con" role="group" aria-labelledby="cl-con"></div></div>
+  <div class="cgroup"><span class="clabel" id="cl-con">Concepts <small>a panel uses up to four of the ones switched on</small></span><div class="chips" id="c-con" role="group" aria-labelledby="cl-con"></div><div class="cquick" id="c-quick"><button type="button" data-quick="learned">What I have learned</button><button type="button" data-quick="all">All</button><button type="button" data-quick="none">Only eyes</button></div></div>
   <div class="cgroup"><span class="clabel" id="cl-dif">Difficulty</span><div class="chips" id="c-dif" role="group" aria-labelledby="cl-dif"></div></div>
   <div class="crow"><button id="c-go" class="primary">Generate</button><span class="cstat" id="c-stat" aria-live="polite"></span>
     <form id="c-codeform" class="ccode"><label for="c-code">Code</label><input id="c-code" maxlength="8" placeholder="S-0412" autocomplete="off" spellcheck="false"><button type="submit">Play</button></form></div>
@@ -1301,19 +1302,23 @@ const CREATE_CONCEPTS = [['numbers', 'Numbers', 'Numbers'], ['brightness', 'Brig
   ['colour pools', 'Colour pools', 'Colour pools'], ['colour chambers', 'Colour chambers', 'Colour chambers'],
   ['colour locks', 'Colour locks', 'Colour locks'], ['coloured crystals', 'Coloured crystals', 'Coloured crystals']];
 const createSizeName = sz => (CREATE_SIZES.find(x => x[0] === sz) || [, sz])[1];
-let CS = loadSaved('create', { size: '4x4', con: [], dif: 0 }, v => v && typeof v === 'object' && Array.isArray(v.con));
+// Every concept can be switched on. Until the player changes the concept chips (custom), the ones switched on
+// follow what they have learned in First Light (each introduction chapter fully solved), so new ideas join by themselves.
+let CS = loadSaved('create', { size: '4x4', con: [], dif: 0, custom: false }, v => v && typeof v === 'object' && Array.isArray(v.con));
+if (!CS.custom) CS.con = [];
 let createSeen = new Set(loadSaved('create-seen', [], v => Array.isArray(v)));
 let BANK = null, createIdx = -1;
 const learnedIntro = name => { const ls = LEVELS.filter(L => L.group === 'learn' && (POOL[L.si].key || L.set) === name); /* key: the chapter's own name, before text.toml */ return ls.length > 0 && ls.every(L => solved.has(L.key)); };
 const knownConcepts = () => CREATE_CONCEPTS.filter(c => learnedIntro(c[2])).map(c => c[0]);
+const createOn = () => CS.custom ? CS.con : knownConcepts();
 function renderCreate() {
-  const know = new Set(knownConcepts());
-  CS.con = CS.con.filter(c => know.has(c));
+  const on = new Set(createOn()), know = knownConcepts(), all = CREATE_CONCEPTS.map(c => c[0]);
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const quick = !CS.custom ? 'learned' : same(CS.con, all) ? 'all' : !CS.con.length ? 'none' : '';
+  for (const b of $('c-quick').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.quick === quick));
   $('c-size').innerHTML = CREATE_SIZES.map(([k, n]) => `<button type="button" data-size="${k}" aria-pressed="${CS.size === k}">${n} <small>${k.replace('x', '×')}</small></button>`).join('');
   $('c-con').innerHTML = '<button type="button" disabled aria-pressed="true" title="Always part of the game">Eyes</button>' +
-    CREATE_CONCEPTS.map(([k, n, intro]) => know.has(k)
-      ? `<button type="button" data-con="${k}" aria-pressed="${CS.con.includes(k)}">${n}</button>`
-      : `<button type="button" disabled title="Finish the ${(TEXT.chapters || {})[intro] || intro} introduction to unlock">${n}${LOCKICON}</button>`).join('');
+    CREATE_CONCEPTS.map(([k, n]) => `<button type="button" data-con="${k}" aria-pressed="${on.has(k)}"${know.includes(k) ? '' : ' title="Not learned yet in First Light"'}>${n}</button>`).join('');
   $('c-dif').innerHTML = `<button type="button" data-dif="0" aria-pressed="${!CS.dif}">Any</button>` +
     [1, 2, 3, 4, 5].map(d => `<button type="button" data-dif="${d}" aria-pressed="${CS.dif === d}" aria-label="${d} of 5"><span class="dots">${'<i></i>'.repeat(d)}</span></button>`).join('');
 }
@@ -1322,10 +1327,11 @@ $('createbar').addEventListener('click', e => {
   if (b.dataset.size) CS.size = b.dataset.size;
   else if (b.dataset.dif !== undefined) CS.dif = +b.dataset.dif;
   else if (b.dataset.con) {
-    const k = b.dataset.con;
-    if (CS.con.includes(k)) CS.con = CS.con.filter(x => x !== k);
-    else if (CS.con.length < 4) CS.con = [...CS.con, k];
-    else { $('c-stat').textContent = 'Up to four concepts at a time.'; return; }
+    const k = b.dataset.con, cur = createOn();
+    CS.con = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]; CS.custom = true;
+  } else if (b.dataset.quick) {
+    CS.custom = b.dataset.quick !== 'learned';
+    CS.con = b.dataset.quick === 'all' ? CREATE_CONCEPTS.map(c => c[0]) : [];
   } else return;
   storeSaved('create', CS); renderCreate();
 });
@@ -1346,9 +1352,10 @@ function playCreate(p) {
 }
 function createNext() {
   loadBank(() => {
-    const know = knownConcepts(), sel = CS.con.filter(c => know.includes(c)), allow = new Set(sel.length ? sel : know);
+    // a panel uses only concepts that are switched on, and at least one of them when any is on
+    const sel = createOn(), allow = new Set(sel);
     // the colour concepts (filters, colour pools, ...) build on plain colour, which comes along with them
-    if (sel.some(c => c === 'filters' || /^colou?r/.test(c)) && know.includes('colour')) allow.add('colour');
+    if (sel.some(c => c === 'filters' || /^colou?r/.test(c))) allow.add('colour');
     const match = BANK.panels.filter(p => p.size === CS.size && p.concepts.every(c => allow.has(c)) &&
       (!sel.length || p.concepts.some(c => sel.includes(c))) && (!CS.dif || p.difficulty === CS.dif));
     if (!match.length) { $('c-stat').textContent = 'No panel matches these settings yet. Try another size, difficulty or concept.'; return; }
