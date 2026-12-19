@@ -1405,7 +1405,7 @@ $('c-codeform').addEventListener('submit', e => {
   });
 });
 /* First-panel ghost hand (user choice A): on the very first Story panel, until it is solved, a faint finger
-   drags from the circle to the end along the answer, the line follows it and the shut eye falls into shadow;
+   drags from the circle along the answer into the end nub, the line follows it and the shut eye falls into shadow;
    it loops until the player touches the board or presses a key, and comes back when the panel is opened again.
    With reduced motion the line and finger are shown still. Not in the editor. */
 let ghost = null;
@@ -1417,7 +1417,7 @@ function stopGhost() {
 function startGhost() {
   stopGhost();
   const nodes = solutionPath(B); if (nodes.length < 2) return;
-  const pts = nodes.map(P), seg = pts.slice(1).map((p, j) => Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1]));
+  const pts = nodes.map(P).concat([endTip()]), seg = pts.slice(1).map((p, j) => Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1]));
   const len = seg.reduce((a, b) => a + b, 0);
   const { cols } = lighting(B, pathWalls(nodes));
   const darken = [];
