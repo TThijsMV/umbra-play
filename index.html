@@ -1000,7 +1000,9 @@ function rippleShadows() {
   }
   ring.setAttribute('clip-path', 'url(#rippleclip)');
   $('line').before(ring);
-  const speed = 0.44;                                   // px per ms
+  // The ring takes about 2.3 s on the smallest boards and 3 s on 8x8 (the board is scaled to fit, so a fixed
+  // speed in board units made small boards, like the introductions, flash by in about 1 s).
+  const speed = reach / (1900 + 0.8 * reach);           // board units per ms
   ring.animate([{ r: 6, opacity: .85 }, { r: reach * .55, opacity: 0, offset: .55 }, { r: reach, opacity: 0 }],
                { duration: reach / speed, easing: 'ease-out' })   // the ring fades out by about half way
       .onfinish = () => ring.remove();
