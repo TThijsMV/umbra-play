@@ -1404,7 +1404,52 @@ $('c-codeform').addEventListener('submit', e => {
     playCreate(p); $('c-stat').textContent = `Panel ${code}.`;
   });
 });
+/* First-panel ghost hand (user choice A): on the very first Story panel, until it is solved, a faint finger
+   drags from the circle to the end along the answer, the line follows it and the shut eye falls into shadow;
+   it loops until the player touches the board or presses a key, and comes back when the panel is opened again.
+   With reduced motion the line and finger are shown still. Not in the editor. */
+let ghost = null;
+function stopGhost() {
+  if (!ghost) return;
+  for (const a of ghost.anims) a.cancel();
+  ghost.g.remove(); ghost = null;
+}
+function startGhost() {
+  stopGhost();
+  const nodes = solutionPath(B); if (nodes.length < 2) return;
+  const pts = nodes.map(P), seg = pts.slice(1).map((p, j) => Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1]));
+  const len = seg.reduce((a, b) => a + b, 0);
+  const { cols } = lighting(B, pathWalls(nodes));
+  const darken = [];
+  for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) if (!cellColour(B, x + ',' + y, cols) && $('c' + x + '_' + y).getAttribute('fill') !== DARK) darken.push($('c' + x + '_' + y));
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('pointer-events', 'none');
+  g.innerHTML = `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#f4f1e4" stroke-opacity=".75" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${len} ${len}"/>` +
+    `<g class="finger"><circle r="34" fill="#ffffff" opacity=".28"/><circle r="17" fill="#ffffff" opacity=".9"/></g>`;
+  $('line').after(g);
+  const line = g.firstChild, finger = g.lastChild, [sx, sy] = pts[0];
+  finger.setAttribute('transform', `translate(${sx} ${sy})`);
+  ghost = { g, anims: [] };
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches || !g.animate) { line.setAttribute('stroke-dasharray', '4 26'); return; }
+  const T = 900 + len * 9 + 1600, a = 450 / T, b = a + len * 9 / T;     // fade in, draw, then hold
+  const opts = { duration: T + 700, iterations: Infinity, easing: 'linear' };
+  const tl = t => t * T / (T + 700);
+  const fk = [{ transform: `translate(${sx}px,${sy}px)`, opacity: 0, offset: 0 }, { transform: `translate(${sx}px,${sy}px)`, opacity: 1, offset: tl(a) }];
+  let acc = 0;
+  pts.slice(1).forEach((p, j) => { acc += seg[j]; fk.push({ transform: `translate(${p[0]}px,${p[1]}px)`, opacity: 1, offset: tl(a + (b - a) * acc / len) }); });
+  const [ex, ey] = pts[pts.length - 1];
+  fk.push({ transform: `translate(${ex}px,${ey}px)`, opacity: 0, offset: tl(b + .12) }, { transform: `translate(${ex}px,${ey}px)`, opacity: 0, offset: 1 });
+  finger.removeAttribute('transform');
+  ghost.anims.push(finger.animate(fk, opts));
+  ghost.anims.push(line.animate([{ strokeDashoffset: len, opacity: 1, offset: 0 }, { strokeDashoffset: len, offset: tl(a) }, { strokeDashoffset: 0, offset: tl(b) },
+    { strokeDashoffset: 0, opacity: 1, offset: tl(.92) }, { strokeDashoffset: 0, opacity: 0, offset: 1 }], opts));
+  for (const c of darken) ghost.anims.push(c.animate([{ fill: c.getAttribute('fill'), offset: 0 }, { fill: c.getAttribute('fill'), offset: tl(b - .02) },
+    { fill: DARK, offset: tl(b + .04) }, { fill: DARK, offset: tl(.92) }, { fill: c.getAttribute('fill'), offset: 1 }], opts));
+}
+svg.addEventListener('pointerdown', stopGhost, true);
+document.addEventListener('keydown', e => { if (ghost && e.key !== 'Tab' && e.key !== 'Shift') stopGhost(); }, true);
 function load(i) {
+  stopGhost();
   const place = placeOf(LEVELS[i]);
   const first = lastPlace === null;
   if (!first && place !== lastPlace) { folds = {}; storeSaved('folds', folds); }
@@ -1436,6 +1481,7 @@ function load(i) {
     setMsg('Debug: the answer is drawn. Clear to play it yourself.');
   }
   if (Lv.group !== 'create' && location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
+  if (MODE === 'game' && !DEBUG && i === LEVELS.findIndex(L => L.group === 'learn') && !solved.has(Lv.key)) startGhost();
   maybeIntro(Lv.sec);
 }
 // Debug: the panel's difficulty, worked out as in umbra/core.py (difficulty_of; bands 10, 28, 55, 95).
