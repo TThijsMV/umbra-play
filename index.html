@@ -129,6 +129,18 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
 .lockicon{width:14px;height:14px;flex:none}
 em .more{font-style:normal;color:var(--soft);margin-left:.4em}
 summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft)}
+/* Story progression (A + B): lamps, the first five panels of a chapter, extras behind "+N more", closed lines */
+.set>span.chap{display:flex;align-items:center;gap:10px}
+.lamp{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid var(--line);background:conic-gradient(var(--warm) calc(var(--f,0)*1turn),transparent 0)}
+.lamp.on{background:var(--warm);border-color:#b8892e}
+.lv button.extra{width:auto;padding:0 12px;border-style:dashed;background:transparent;color:var(--soft);font-size:14px}
+.lv .tolight{color:#8a6420;font-size:14px;align-self:center}
+.set.closed>span,.set.closed .lv{color:var(--soft)}.set.closed .lv{font-size:14px;align-self:center}
+.closedline{display:flex;align-items:baseline;gap:10px;padding-top:12px;border-top:1px solid var(--line);color:var(--soft)}
+.closedline b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.closedline span{font-size:17px}.closedline em{margin-left:auto;font-style:normal;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.closedgrp{display:flex;align-items:baseline;gap:12px;color:var(--soft)}.closedgrp h3{color:var(--soft)}
+.closedgrp em{margin-left:auto;font-style:normal;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 #democard{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:26px 28px;max-width:420px;width:calc(100% - 40px)}
 #democard [hidden]{display:none!important}
 #democard::backdrop{background:rgba(5,9,10,.55)}
@@ -1141,8 +1153,9 @@ const CHALLENGE_IDS = ['challenges', 'homage'];
 const modeOf = L => (L && L.group === 'create') ? 'create' : (L && CHALLENGE_IDS.includes(L.group)) ? 'challenges' : 'story';
 const inMode = () => LEVELS.map((L, i) => i).filter(i => modeOf(LEVELS[i]) === curMode);
 function modeStep(d) { const m = inMode(); if (!m.length) return; const k = m.indexOf(idx); return m[((k < 0 ? 0 : k + d) + m.length) % m.length]; }
-$('next').onclick = () => { if (curMode === 'create') return createNext(); const m = inMode(); if (DEMO && idx === m[m.length - 1]) return demoCard('end'); load(modeStep(1)); };
-$('prev').onclick = () => load(modeStep(-1));
+const storyNav = () => curMode === 'story' && MODE === 'game' && typeof storyStep === 'function';
+$('next').onclick = () => { if (curMode === 'create') return createNext(); const m = inMode(); if (DEMO && idx === m[m.length - 1]) return demoCard('end'); load(storyNav() ? storyStep(1) : modeStep(1)); };
+$('prev').onclick = () => load(storyNav() ? storyStep(-1) : modeStep(-1));
 
 /* ---------- levels ---------- */
 function filterSVGmini() {
@@ -1201,7 +1214,7 @@ function setMode(m, boot) {
   if (boot || empty) { if (!boot) renderSets(); return; }
   if (create) return enterCreate();
   const m2 = inMode(), here = lastIn[curMode];
-  load(here !== undefined ? here : (m2.find(i => !solved.has(LEVELS[i].key)) ?? m2[0]));
+  load(here !== undefined ? here : curMode === 'story' ? storyFirst() : (m2.find(i => !solved.has(LEVELS[i].key)) ?? m2[0]));
 }
 $('mode-story').addEventListener('click', () => setMode('story'));
 $('mode-challenges').addEventListener('click', () => setMode('challenges'));
@@ -1227,7 +1240,74 @@ if (DEMO) {
   const h = document.querySelector('header h1'), tag = document.createElement('span');
   tag.className = 'demotag'; tag.textContent = 'Demo'; h.insertBefore(tag, h.querySelector('.subtitle'));
 }
+/* ---- Story progression (branch progression-ab; user's choice A + B, 20 Dec 2026) ----
+   A: a chapter shows its first CORE panels; solving LIGHT of them lights its lamp and opens the next chapter.
+      Introduction chapters and Last Light are taught or ended in full: all their panels show and all must be solved.
+      The rest of a chapter sits behind "+N more" (playable once the chapter is open, never required).
+   B: only what is open is shown in full; a closed part is one dim line, a closed section one line with a lock,
+      and the counts are chapters lit, not panels. Challenges keep the old list. Debug opens everything. */
+const CORE = 5, LIGHT = 3;
+const STORY = GROUPS.flatMap(([g]) => POOL.map((s, si) => [s, si]).filter(([s]) => (s.sec || s.group) === g)
+  .sort((a, b) => (a[0].part || 0) - (b[0].part || 0) || a[1] - b[1]).map(([, si]) => si));
+const fullChapter = s => (s.sec || s.group) === 'finale' || /Introductions$/.test(s.partName || '');
+const coreOf = si => { const s = POOL[si]; return fullChapter(s) ? s.levels.length : Math.min(CORE, s.levels.length); };
+const needOf = si => { const s = POOL[si]; return fullChapter(s) ? s.levels.length : Math.min(LIGHT, s.levels.length); };
+const coreDone = si => POOL[si].levels.slice(0, coreOf(si)).filter((l, li) => solved.has(keyOf(POOL[si], li))).length;
+const isLit = si => POOL[si].levels.length > 0 && coreDone(si) >= needOf(si);
+function chapterOpen(si) {
+  if (DEBUG) return true;
+  const k = STORY.indexOf(si); if (k < 0) return true;                 // not a Story chapter
+  if (k === 0 || isLit(STORY[k - 1])) return true;
+  return POOL[si].levels.some((l, li) => solved.has(keyOf(POOL[si], li)));   // progress from before this rule
+}
+const isExtra = L => STORY.includes(L.si) && L.li >= coreOf(L.si);
+// Next / Prev in Story: open panels only; extras only while you are in that chapter's extras;
+// if nothing further is open (the chapter isn't lit yet), go to its first unsolved core panel.
+function storyStep(d) {
+  const m = inMode(), k = m.indexOf(idx), cur = LEVELS[idx] || {};
+  const ok = i => { const L = LEVELS[i]; return chapterOpen(L.si) && (!isExtra(L) || (isExtra(cur) && L.si === cur.si)); };
+  for (let j = k + d; j >= 0 && j < m.length; j += d) if (ok(m[j])) return m[j];
+  if (d > 0) { const u = m.find(i => LEVELS[i].si === cur.si && !isExtra(LEVELS[i]) && !solved.has(LEVELS[i].key) && i !== idx); if (u !== undefined) return u; }
+  return idx;
+}
+const storyFirst = () => { const m = inMode(); return m.find(i => chapterOpen(LEVELS[i].si) && !isExtra(LEVELS[i]) && !solved.has(LEVELS[i].key)) ?? m[0]; };
+function renderStorySets(cur) {
+  const lamp = si => { const f = Math.min(1, coreDone(si) / (needOf(si) || 1)); return `<i class="lamp${f >= 1 ? ' on' : ''}" style="--f:${f}" aria-hidden="true"></i>`; };
+  const btn = (s, si, li) => { const i = LEVELS.findIndex(x => x.si === si && x.li === li);
+    return `<button class="${[solved.has(keyOf(s, li)) ? 'done' : '', i === idx ? 'cur' : ''].join(' ')}" data-i="${i}" aria-label="${s.name} ${li + 1}">${li + 1}</button>`; };
+  const row = (s, si) => {
+    const k = STORY.indexOf(si), prev = k > 0 ? POOL[STORY[k - 1]].name : '';
+    if (!chapterOpen(si)) return `<div class="set closed"><span class="chap">${lamp(si)}${s.name}</span><div class="lv">opens when ${prev} is lit</div></div>`;
+    if (!s.levels.length) return `<div class="set"><span class="chap">${lamp(si)}${s.name}</span><div class="lv"><i class="soon">No panels yet</i></div></div>`;
+    const core = coreOf(si), xk = 'x:' + si, extras = s.levels.length - core;
+    const showX = extras > 0 && (folds[xk] || (cur.si === si && cur.li >= core));
+    const left = needOf(si) - coreDone(si);
+    return `<div class="set"><span class="chap">${lamp(si)}${s.name}</span><div class="lv">` +
+      s.levels.slice(0, core).map((l, li) => btn(s, si, li)).join('') +
+      (showX ? s.levels.slice(core).map((l, j) => btn(s, si, core + j)).join('') : '') +
+      (extras > 0 ? `<button class="extra" data-x="${si}" aria-expanded="${showX}">${showX ? 'fewer' : `+${extras} more`}</button>` : '') +
+      (s.locked ? `<button class="locked" data-locked aria-label="${s.locked} more ${s.name} panels in the full game">${LOCKICON}+${s.locked}</button>` : '') +
+      (left > 0 ? `<span class="tolight">${left} more to light</span>` : '') + `</div></div>`;
+  };
+  const litOf = sis => `${sis.filter(isLit).length} of ${sis.length} chapters lit`;
+  $('sets').innerHTML = GROUPS.map(([g, name]) => {
+    const inGroup = STORY.filter(si => (POOL[si].sec || POOL[si].group) === g);
+    if (!inGroup.length) return '';
+    if (!chapterOpen(inGroup[0])) return `<div class="closedgrp"><h3>${name}</h3><em>${LOCKICON}${inGroup.length === 1 ? 'the end of the story' : inGroup.length + ' chapters'}</em></div>`;
+    const parts = [...new Set(inGroup.map(si => POOL[si].part || 0))];
+    const body = parts.map(part => {
+      const sis = inGroup.filter(si => (POOL[si].part || 0) === part);
+      if (!part) return sis.map(si => row(POOL[si], si)).join('');
+      if (!chapterOpen(sis[0])) return `<div class="closedline"><b>Part ${part}</b><span>${POOL[sis[0]].partName}</span><em>${LOCKICON}${sis.length} chapters</em></div>`;
+      const k = `p:${g}:${part}`, here = sis.includes(cur.si);
+      return `<details class="pgrp" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary class="part"><b>Part ${part}</b><span>${POOL[sis[0]].partName}</span><em>${litOf(sis)}</em></summary>${sis.map(si => row(POOL[si], si)).join('')}</details>`;
+    }).join('');
+    const k = `g:${g}`, here = inGroup.includes(cur.si);
+    return `<details class="group" data-k="${k}"${isOpen(k, here) ? ' open' : ''}><summary><h3>${name}</h3>${INTRO_SECS[g] && MODE === 'game' ? `<button class="introbtn" data-intro="${g}" aria-label="Play the ${INTRO_SECS[g][1]} intro">Intro</button>` : ''}<em>${litOf(inGroup)}</em></summary>${body}</details>`;
+  }).join('');
+}
 function renderSets() {
+  if (curMode === 'story' && MODE === 'game') return renderStorySets(LEVELS[idx] || {});
   const cur = LEVELS[idx] || {};
   const count = sets => [sets.reduce((n, t) => n + t.levels.filter((l, li) => solved.has(keyOf(t, li))).length, 0),
                          sets.reduce((n, t) => n + t.levels.length, 0), sets.reduce((n, t) => n + (t.locked || 0), 0)];
@@ -1262,6 +1342,8 @@ $('sets').addEventListener('toggle', e => {
 }, true);
 $('sets').addEventListener('click', e => {
   const v = e.target.closest('button[data-intro]'); if (v) { e.preventDefault(); e.stopPropagation(); playIntro(v.dataset.intro); return; }
+  const x = e.target.closest('button[data-x]');
+  if (x) { const k = 'x:' + x.dataset.x; folds[k] = x.getAttribute('aria-expanded') !== 'true'; storeSaved('folds', folds); renderSets(); return; }
   const b = e.target.closest('button[data-i]'); if (b) load(+b.dataset.i); });
 
 /* ---- Section intros: a short charcoal film before each Story section (once per section), played from
@@ -1505,7 +1587,7 @@ let editing = false, playtest = false;
 const fromHash = () => { const m = /^#l(\d+)$/.exec(location.hash); return m ? Math.min(LEVELS.length, Math.max(1, +m[1])) - 1 : 0; };
 window.addEventListener('hashchange', () => { if (MODE !== 'game') return; const i = fromHash(); if (i !== idx) load(i); });
 let first = fromHash();
-if (MODE === 'game' && !location.hash) { const m = inMode(); const u = m.find(i => !solved.has(LEVELS[i].key)); first = u ?? m[0] ?? 0; }
+if (MODE === 'game' && !location.hash) { const m = inMode(); const u = curMode === 'story' ? storyFirst() : m.find(i => !solved.has(LEVELS[i].key)); first = u ?? m[0] ?? 0; }
 if (MODE === 'game' && location.hash && LEVELS[first] && modeOf(LEVELS[first]) !== curMode) setMode(modeOf(LEVELS[first]), true);
  load(first);
 }
