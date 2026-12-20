@@ -142,6 +142,14 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 .closedline span{font-size:17px}.closedline em{margin-left:auto;font-style:normal;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .closedgrp{display:flex;align-items:baseline;gap:12px;color:var(--soft)}.closedgrp h3{color:var(--soft)}
 .closedgrp em{margin-left:auto;font-style:normal;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+/* Unlock notices (branch progression-ab): a note in the side panel for a chapter, a card for a section */
+.unlock[hidden]{display:none}
+.unlock{border:1px solid #b8892e;background:#f6ead0;color:#2a2410;border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.unlock p{margin:0;line-height:1.45}.unlock b{font-weight:600}.unlock .lamp{display:inline-block;vertical-align:-2px;margin-right:8px}
+.ulbtns{display:flex;flex-wrap:wrap;gap:8px}.ulbtns button{min-height:40px}
+#sectioncard{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:24px 26px;max-width:420px;width:calc(100% - 40px)}
+#sectioncard::backdrop{background:rgba(12,23,20,.55)}#sectioncard h2{margin:2px 0 8px;font-size:28px}
+#sectioncard .sckick{margin:0;color:var(--soft);font-size:14px}#sectioncard #sc-text{margin:0 0 16px;color:var(--soft);line-height:1.5}
 #democard{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:26px 28px;max-width:420px;width:calc(100% - 40px)}
 #democard [hidden]{display:none!important}
 #democard::backdrop{background:rgba(5,9,10,.55)}
@@ -205,6 +213,8 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
     <h2 id="title"></h2>
     <div class="pips" id="pips"></div>
     <p id="msg" aria-live="polite"></p>
+    <div id="unlock" class="unlock" hidden aria-live="polite"><p><i class="lamp on" aria-hidden="true"></i><b id="ul-lit"></b> <span id="ul-open"></span></p>
+      <div class="ulbtns"><button id="ul-go" class="primary"></button><button id="ul-stay"></button></div></div>
     <div class="btns">
       <button id="undo" title="Backspace">Undo</button>
       <button id="reset" title="Esc">Clear</button>
@@ -228,6 +238,8 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
     <button type="button" id="reset-yes" class="danger">Yes, reset</button> <button type="button" id="reset-no">Cancel</button></span>
 </div></footer>
 
+<dialog id="sectioncard" aria-labelledby="sc-title"><p class="sckick" id="sc-done"></p><h2 id="sc-title"></h2><p id="sc-text"></p>
+  <div class="ulbtns"><button id="sc-go" class="primary" autofocus></button><button id="sc-stay"></button></div></dialog>
 <dialog id="democard" aria-labelledby="dc-title"><h2 id="dc-title"></h2><p id="dc-text"></p>
 <div class="acts"><a id="dc-buy" class="primary" target="_blank" rel="noopener">Get the full game</a><button id="dc-close">Keep playing</button></div></dialog>
 <script>
@@ -1041,6 +1053,34 @@ function showSound() {
   b.setAttribute('aria-pressed', String(soundOn)); b.title = soundOn ? 'Sound on' : 'Sound off';
 }
 if ($('sound')) { $('sound').onclick = () => { soundOn = !soundOn; storeSaved('sound', soundOn); showSound(); }; showSound(); }
+/* When a solve lights a chapter and so opens the next one: a chapter gets a note in the side panel
+   (go there, or stay); a new section gets a card ("Go" loads its first panel, whose intro film then plays). */
+function storyOpenSet() { return typeof STORY !== 'undefined' && curMode === 'story' && MODE === 'game' && !DEBUG ? new Set(STORY.filter(chapterOpen)) : null; }
+function announceUnlock(before) {
+  if (!before) return;
+  const cur = LEVELS[idx], fresh = STORY.filter(si => chapterOpen(si) && !before.has(si));
+  if (!fresh.length) return;
+  const si = fresh[0], s = POOL[si], first = LEVELS.findIndex(L => L.si === si && L.li === 0);
+  const secOf = x => POOL[x].sec || POOL[x].group, here = POOL[cur.si], stay = here.tag ? chapName(here) : here.name;
+  if (secOf(si) !== secOf(cur.si)) {
+    const sec = secOf(si), ideas = STORY.filter(x => secOf(x) === sec && POOL[x].part === s.part && POOL[x].group === 'learn').map(x => POOL[x].name.toLowerCase());   // the first part's new ideas
+    const prevSec = secOf(cur.si);
+    $('sc-done').textContent = `${TEXT.sections[prevSec]} is complete`;
+    $('sc-title').textContent = `${TEXT.sections[sec]} is open`;
+    $('sc-text').textContent = ideas.length ? `First up: ${ideas.length > 1 ? ideas.slice(0, -1).join(', ') + ' and ' + ideas.slice(-1) : ideas[0]}.` : sec === 'finale' ? 'The last chapter of the story.' : 'Everything you have learned, mixed together.';
+    $('sc-go').textContent = `Go to ${TEXT.sections[sec]}`; $('sc-stay').textContent = `Stay in ${stay}`;
+    $('sc-go').onclick = () => { $('sectioncard').close(); load(first); };
+    $('sc-stay').onclick = () => { $('sectioncard').close(); focusBoard(); };
+    $('sectioncard').showModal();
+    return;
+  }
+  $('ul-lit').textContent = `${stay} is lit.`;
+  $('ul-open').textContent = `${s.tag ? chapName(s).replace(/^./, c => c.toUpperCase()) : s.name} is open.`;
+  $('ul-go').textContent = `Go to ${s.tag ? chapName(s) : s.name}`; $('ul-stay').textContent = `Stay in ${stay}`;
+  $('ul-go').onclick = () => load(first);
+  $('ul-stay').onclick = () => { $('unlock').hidden = true; focusBoard(); };
+  $('unlock').hidden = false;
+}
 function check() {
   tip = null;
   const bad = failures(B, pathWalls(path));
@@ -1049,10 +1089,12 @@ function check() {
     state = 'win';
     svg.classList.add('win-pulse');
     
+    const openBefore = storyOpenSet();
     solved.add(LEVELS[idx].key); save();
     setMsg(idx !== inMode().slice(-1)[0] ? 'Solved. The light falls exactly where it should.' : 'Solved, and that was the last panel. Well played.', 'win');
     requestAnimationFrame(rippleShadows);
     renderSets();
+    announceUnlock(openBefore);
     playSound('sparkle');
   } else {
     state = 'fail';
@@ -1535,6 +1577,7 @@ svg.addEventListener('pointerdown', stopGhost, true);
 document.addEventListener('keydown', e => { if (ghost && e.key !== 'Tab' && e.key !== 'Shift') stopGhost(); }, true);
 function load(i) {
   stopGhost();
+  $('unlock').hidden = true;
   const place = placeOf(LEVELS[i]);
   const first = lastPlace === null;
   if (!first && place !== lastPlace) { folds = {}; storeSaved('folds', folds); }
