@@ -1332,7 +1332,7 @@ function renderStorySets(cur) {
       (showX ? s.levels.slice(core).map((l, j) => btn(s, si, core + j)).join('') : '') +
       (extras > 0 ? `<button class="extra" data-x="${si}" aria-expanded="${showX}">${showX ? 'fewer' : `+${extras} more`}</button>` : '') +
       (s.locked ? `<button class="locked" data-locked aria-label="${s.locked} more ${s.name} panels in the full game">${LOCKICON}+${s.locked}</button>` : '') +
-      (left > 0 ? `<span class="tolight">${left} more to light</span>` : '') + `</div></div>`;
+      (left > 0 ? `<span class="tolight">${left} more to ${STORY.indexOf(si) < STORY.length - 1 ? 'light next chapter' : 'finish the story'}</span>` : '') + `</div></div>`;
   };
   const litOf = sis => `${sis.filter(isLit).length} of ${sis.length} chapters lit`;
   $('sets').innerHTML = GROUPS.map(([g, name]) => {
