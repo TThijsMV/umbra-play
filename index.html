@@ -1168,6 +1168,7 @@ const ACH = [
   ['owl1', 'Milestones', 'owl', 'Night owl', '100 panels solved', () => solved.size >= 100, () => [Math.min(solved.size, 100), 100]],
   ['owl2', 'Milestones', 'owl', 'Night owl II', '250 panels solved', () => solved.size >= 250, () => [Math.min(solved.size, 250), 250]],
   ['owl3', 'Milestones', 'owl', 'Night owl III', '500 panels solved', () => solved.size >= 500, () => [Math.min(solved.size, 500), 500]],
+  ['owl4', 'Milestones', 'owl', 'Night owl IV', '1000 panels solved', () => solved.size >= 1000, () => [Math.min(solved.size, 1000), 1000]],
   ['steady', 'Skill', 'target', 'Steady hand', '10 panels in a row without a wrong finish', () => achStat.streak >= 10, null, true],
   ['nopeek', 'Skill', 'eyeoff', 'No peeking', 'Light a chapter (not an introduction) without Show answer', () => !!achStat.flags.nopeek],
   ['fivedots', 'Skill', 'dots', 'Five dots', 'Solve a 5-dot panel', () => !!achStat.flags.fivedots],
