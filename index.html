@@ -995,6 +995,7 @@ function update() {
 }
 
 /* ---------- drawing ---------- */
+const SHOW_CREATE = false || MODE.startsWith('editor');   // build switch (web/build.py)
 const SHOW_HINTS = false || MODE.startsWith('editor');   // build switch (web/build.py)
 function setMsg(t, cls) { const m = $('msg'); m.textContent = t; m.className = (cls || '') + (SHOW_HINTS ? '' : ' quiet'); }
 function clearBad() { lockBad = new Set(); svg.querySelectorAll('.bad').forEach(e => e.classList.remove('bad')); svg.classList.remove('win-pulse'); }
@@ -1160,7 +1161,11 @@ const ACH = [
   ['largedark', 'Challenges and Create', 'mountain', 'Large and dark', 'Solve a Large, 5-dot panel in Create', () => !!achStat.flags.largedark]
 ].map(([id, group, icon, name, desc, test, progress, hidden]) => ({ id, group, icon, name, desc, test, progress, hidden }));
 // in the demo, only what the demo can reach
-const achList = () => DEMO ? ACH.filter(a => !['done-puzzles', 'done-mixed', 'done-finale', 'reach-mixed', 'reach-finale', 'homage', 'maker', 'shared', 'largedark', 'owl2', 'owl3'].includes(a.id) && (a.id !== 'student')) : ACH;
+// Create's three are left out while Create is hidden (SHOW_CREATE); the demo lists only the 10 it can reach
+const CREATE_ACH = ['maker', 'shared', 'largedark'];
+const DEMO_ACH = ['firstlight', 'reach-puzzles', 'done-learn', 'thirty', 'owl1', 'steady', 'nopeek', 'fivedots', 'flawless', 'challenger'];
+const achList = () => ACH.filter(a => (SHOW_CREATE || !CREATE_ACH.includes(a.id)) && (!DEMO || DEMO_ACH.includes(a.id)))
+  .map(a => SHOW_CREATE || a.group !== 'Challenges and Create' ? a : Object.assign({}, a, { group: 'Challenges' }));
 const achSave = () => { storeSaved('ach', achGot); storeSaved('achstat', achStat); };
 let achQueue = [], achShowing = false;
 function achCheck(silent) {
@@ -1420,7 +1425,7 @@ let curMode = 'story';
 const lastIn = {};
 function setMode(m, boot) {
   if (curMode !== m && LEVELS[idx]) lastIn[curMode] = idx;
-  curMode = m === 'challenges' ? 'challenges' : m === 'create' ? 'create' : 'story';
+  curMode = m === 'challenges' ? 'challenges' : m === 'create' && SHOW_CREATE ? 'create' : 'story';
   const chal = curMode === 'challenges', create = curMode === 'create';
   const empty = (chal && !LEVELS.some(L => CHALLENGE_IDS.includes(L.group))) || (create && DEMO);
   document.body.classList.toggle('challenges', empty);
@@ -1440,6 +1445,7 @@ function setMode(m, boot) {
 $('mode-story').addEventListener('click', () => setMode('story'));
 $('mode-challenges').addEventListener('click', () => setMode('challenges'));
 $('mode-create').addEventListener('click', () => setMode('create'));
+if (!SHOW_CREATE) $('mode-create').hidden = true;
 $('reset-ask').onclick = () => { $('reset-ask').hidden = true; $('reset-confirm').hidden = false; $('reset-no').focus(); };
 $('reset-no').onclick = () => { $('reset-confirm').hidden = true; $('reset-ask').hidden = false; $('reset-ask').focus(); };
 $('reset-yes').onclick = resetProgress;
