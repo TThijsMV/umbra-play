@@ -1066,7 +1066,7 @@ function announceUnlock(before) {
   if (secOf(si) !== secOf(cur.si)) {
     const sec = secOf(si), ideas = STORY.filter(x => secOf(x) === sec && POOL[x].part === s.part && POOL[x].group === 'learn').map(x => POOL[x].name.toLowerCase());   // the first part's new ideas
     const prevSec = secOf(cur.si);
-    $('sc-done').textContent = `${TEXT.sections[prevSec]} is complete`;
+    $('sc-done').textContent = `You have lit enough of ${TEXT.sections[prevSec]} to go on`;   // not 'complete': extras and unlit chapters may remain
     $('sc-title').textContent = `${TEXT.sections[sec]} is open`;
     $('sc-text').textContent = ideas.length ? `First up: ${ideas.length > 1 ? ideas.slice(0, -1).join(', ') + ' and ' + ideas.slice(-1) : ideas[0]}.` : sec === 'finale' ? 'The last chapter of the story.' : 'Everything you have learned, mixed together.';
     $('sc-go').textContent = `Go to ${TEXT.sections[sec]}`; $('sc-stay').textContent = `Stay in ${stay}`;
