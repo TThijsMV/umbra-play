@@ -1127,8 +1127,9 @@ const ICON = {
   hidden: '<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>'
 };
 const svgIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-let ACH_ON = MODE === 'game' && !DEBUG;
-let achGot = loadSaved('ach', null, v => v && typeof v === 'object' && !Array.isArray(v));
+let ACH_ON = MODE === 'game';
+const ACH_ALL = MODE === 'game' && DEBUG;   // debug build: every achievement shown as earned, nothing saved (user request, 21 Dec 2026)
+let achGot = ACH_ALL ? null : loadSaved('ach', null, v => v && typeof v === 'object' && !Array.isArray(v));
 const achFirstRun = achGot === null; if (!achGot) achGot = {};
 let achStat = loadSaved('achstat', { streak: 0, peek: [], flags: {} }, v => v && typeof v === 'object');
 achStat.peek = achStat.peek || []; achStat.flags = achStat.flags || {};
@@ -1190,10 +1191,11 @@ const CREATE_ACH = ['maker', 'shared', 'largedark'];
 const DEMO_ACH = ['firstlight', 'reach-puzzles', 'done-learn', 'thirty', 'owl1', 'steady', 'nopeek', 'fivedots', 'flawless', 'challenger'];
 const achList = () => ACH.filter(a => (SHOW_CREATE || !CREATE_ACH.includes(a.id)) && (!DEMO || DEMO_ACH.includes(a.id)))
   .map(a => SHOW_CREATE || a.group !== 'Challenges and Create' ? a : Object.assign({}, a, { group: 'Challenges' }));
-const achSave = () => { storeSaved('ach', achGot); storeSaved('achstat', achStat); };
+const achSave = () => { if (ACH_ALL) return; storeSaved('ach', achGot); storeSaved('achstat', achStat); };
 let achQueue = [], achShowing = false;
 function achCheck(silent) {
   if (!ACH_ON) return;
+  if (ACH_ALL) { for (const a of achList()) achGot[a.id] = achGot[a.id] || Date.now(); achRender(); return; }
   const fresh = achList().filter(a => !achGot[a.id] && (() => { try { return a.test(); } catch (e) { return false; } })());
   for (const a of fresh) achGot[a.id] = Date.now();
   if (fresh.length) achSave();
@@ -1247,6 +1249,7 @@ $('ach-back').onclick = () => achOpen(false);
 $('achtoast').onclick = () => achOpen(true);
 document.addEventListener('click', e => { if (e.target.id === 'ach-all') achOpen(true); });
 if (!ACH_ON) { $('achbtn').hidden = true; $('achsum').hidden = true; $('areset-ask').hidden = true; }
+if (ACH_ALL) $('areset-ask').hidden = true;
 
 /* When a solve lights a chapter and so opens the next one: a chapter gets a note in the side panel
    (go there, or stay); a new section gets a card ("Go" loads its first panel, whose intro film then plays). */
@@ -1850,7 +1853,7 @@ let first = fromHash();
 if (MODE === 'game' && !location.hash) { const m = inMode(); const u = curMode === 'story' ? storyFirst() : m.find(i => !solved.has(LEVELS[i].key)); first = u ?? m[0] ?? 0; }
 if (MODE === 'game' && location.hash && LEVELS[first] && modeOf(LEVELS[first]) !== curMode) setMode(modeOf(LEVELS[first]), true);
  load(first);
-if (ACH_ON) { if (achFirstRun) achCheck(true); else achRender(); }   // first start with achievements: give earned ones quietly
+if (ACH_ON) { if (achFirstRun || ACH_ALL) achCheck(true); else achRender(); }   // first start with achievements: give earned ones quietly
 }
 </script>
 </body>
