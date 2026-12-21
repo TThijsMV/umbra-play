@@ -1335,12 +1335,13 @@ function renderStorySets(cur) {
     if (!chapterOpen(si)) return `<div class="set closed">${label(s, si)}<div class="lv">opens when ${prev} is lit</div></div>`;
     if (!s.levels.length) return `<div class="set">${label(s, si)}<div class="lv"><i class="soon">No panels yet</i></div></div>`;
     const core = coreOf(si), xk = 'x:' + si, extras = s.levels.length - core;
-    const showX = extras > 0 && (folds[xk] || (cur.si === si && cur.li >= core));
+    const inX = cur.si === si && cur.li >= core;          // playing an extra panel: they stay shown, so no 'fewer'
+    const showX = extras > 0 && (folds[xk] || inX);
     const left = needOf(si) - coreDone(si);
     return `<div class="set">${label(s, si)}<div class="lv">` +
       s.levels.slice(0, core).map((l, li) => btn(s, si, li)).join('') +
       (showX ? s.levels.slice(core).map((l, j) => btn(s, si, core + j)).join('') : '') +
-      (extras > 0 ? `<button class="extra" data-x="${si}" aria-expanded="${showX}">${showX ? 'fewer' : `+${extras} more`}</button>` : '') +
+      (extras > 0 && !inX ? `<button class="extra" data-x="${si}" aria-expanded="${showX}">${showX ? 'fewer' : `+${extras} more`}</button>` : '') +
       (s.locked ? `<button class="locked" data-locked aria-label="${s.locked} more ${s.name} panels in the full game">${LOCKICON}+${s.locked}</button>` : '') +
       (left > 0 ? `<span class="tolight">${left} more to ${STORY.indexOf(si) < STORY.length - 1 ? 'light next chapter' : 'finish the story'}</span>` : '') + `</div></div>`;
   };
