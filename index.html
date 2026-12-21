@@ -145,7 +145,7 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 /* Unlock notices (branch progression-ab): a note in the side panel for a chapter, a card for a section */
 .unlock[hidden]{display:none}
 .unlock{border:1px solid #b8892e;background:#f6ead0;color:#2a2410;border-radius:14px;padding:12px 14px;display:grid;gap:10px}
-.unlock p{margin:0;line-height:1.45}.unlock b{font-weight:600}.unlock .lamp{display:inline-block;vertical-align:-2px;margin-right:8px}
+.unlock p{margin:0;line-height:1.45}.unlock b{font-weight:600}.unlock .lamp{display:inline-block;vertical-align:-2px;margin-right:8px;background:#f2c35c;border-color:#b8892e}
 .ulbtns{display:flex;flex-wrap:wrap;gap:8px}.ulbtns button{min-height:40px}
 #sectioncard{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:24px 26px;max-width:420px;width:calc(100% - 40px)}
 #sectioncard::backdrop{background:rgba(12,23,20,.55)}#sectioncard h2{margin:2px 0 8px;font-size:28px}
@@ -1060,7 +1060,6 @@ function announceUnlock(before) {
   if (!before) return;
   const cur = LEVELS[idx], fresh = STORY.filter(si => chapterOpen(si) && !before.has(si));
   if (!fresh.length) return;
-  if (POOL[cur.si].tag) return;   // an introduction just lit: Next already goes on into its chapter, so no note
   const si = fresh[0], s = POOL[si], first = LEVELS.findIndex(L => L.si === si && L.li === 0);
   const secOf = x => POOL[x].sec || POOL[x].group, here = POOL[cur.si], stay = here.tag ? chapName(here) : here.name;
   if (secOf(si) !== secOf(cur.si)) {
@@ -1075,6 +1074,15 @@ function announceUnlock(before) {
     $('sectioncard').showModal();
     return;
   }
+  if (here.tag) {     // an introduction finished: congratulate; Next goes on into its chapter anyway, so one button
+    $('ul-lit').textContent = `Well done! You finished the ${here.name} introduction.`;
+    $('ul-open').textContent = `${s.name} is open.`;
+    $('ul-go').textContent = `Continue to ${s.name}`; $('ul-stay').hidden = true;
+    $('ul-go').onclick = () => load(first);
+    $('unlock').hidden = false;
+    return;
+  }
+  $('ul-stay').hidden = false;
   $('ul-lit').textContent = `${stay} is lit.`;
   $('ul-open').textContent = `${s.tag ? chapName(s).replace(/^./, c => c.toUpperCase()) : s.name} is open.`;
   $('ul-go').textContent = `Go to ${s.tag ? chapName(s) : s.name}`; $('ul-stay').textContent = `Stay in ${stay}`;
