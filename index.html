@@ -1076,7 +1076,7 @@ function announceUnlock(before) {
   }
   if (here.tag) {     // an introduction finished: congratulate; Next goes on into its chapter anyway, so one button
     $('ul-lit').textContent = `Well done! You finished the ${here.name} introduction.`;
-    $('ul-open').textContent = `${s.name} is open.`;
+    $('ul-open').textContent = `Chapter ${s.name} is open.`;
     $('ul-go').textContent = `Continue to ${s.name}`; $('ul-stay').hidden = true;
     $('ul-go').onclick = () => load(first);
     $('unlock').hidden = false;
@@ -1084,7 +1084,7 @@ function announceUnlock(before) {
   }
   $('ul-stay').hidden = false;
   $('ul-lit').textContent = `${stay} is lit.`;
-  $('ul-open').textContent = `${s.tag ? chapName(s).replace(/^./, c => c.toUpperCase()) : s.name} is open.`;
+  $('ul-open').textContent = `Chapter ${s.tag ? chapName(s) : s.name} is open.`;
   $('ul-go').textContent = `Go to ${s.tag ? chapName(s) : s.name}`; $('ul-stay').textContent = `Stay in ${stay}`;
   $('ul-go').onclick = () => load(first);
   $('ul-stay').onclick = () => { $('unlock').hidden = true; focusBoard(); };
