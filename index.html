@@ -1117,6 +1117,13 @@ const ICON = {
   tools: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 0-2-2zM5 5l4 4M3 7l4-4"/>',
   share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
   mountain: '<path d="M3 19l6-10 4 6 2-3 6 7z"/>',
+  layers: '<path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  rosette: '<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7 21l5-2.5 5 2.5-2-7.5"/>',
+  crown: '<path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9zM4 20h16"/>',
+  crown2: '<path d="M4 15l-1-8 5 3.5 4-6 4 6 5-3.5-1 8z"/><path d="M4 18h16M6 21h12"/>',
+  scroll: '<path d="M7 4h11a2 2 0 0 1 0 4h-2v10a2 2 0 0 1-2 2H6a2 2 0 0 1 0-4h2V6a2 2 0 0 1 2-2M9 9h5M9 12h5"/>',
+  total: '<circle cx="12" cy="12" r="5.5" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray="1.5 2.6"/>',
   hidden: '<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>'
 };
 const svgIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -1132,6 +1139,13 @@ const countOf = Ls => Ls.filter(L => solved.has(L.key)).length;
 const solvedWith = pre => [...solved].filter(k => k.startsWith(pre)).length;
 const chapKey = L => L ? L.group + ':' + (POOL[L.si].key || POOL[L.si].name) : '';
 const introSets = () => POOL.map((s, si) => [s, si]).filter(([s]) => s.group === 'learn' && s.levels.length);
+const setsOf = g => POOL.map((s, si) => [s, si]).filter(([s]) => s.group === g && s.levels.length).map(([, si]) => si);
+const setDone = si => allSolved(LEVELS.filter(L => L.si === si));
+const regularIn = sec => (typeof STORY !== 'undefined' ? STORY : []).filter(si => (POOL[si].sec || POOL[si].group) === sec && POOL[si].group !== 'learn');
+const STORY_SECS = ['learn', 'puzzles', 'mixed', 'finale'];
+const storyAll = () => LEVELS.filter(L => ['learn', 'puzzles', 'mixed', 'finale'].includes(L.group));
+const chalAll = g => LEVELS.filter(L => L.group === g);
+const gameAll = () => LEVELS.filter(L => L.group !== 'create');
 const secFirstOpen = g => { const si = (typeof STORY !== 'undefined' ? STORY : []).find(x => (POOL[x].sec || POOL[x].group) === g); return si !== undefined && chapterOpen(si) && LEVELS.some(L => L.si === si); };
 // id, group, icon, name, description, test() -> true when earned, progress() -> [have, need] (optional), hidden
 const ACH = [
@@ -1147,6 +1161,10 @@ const ACH = [
   ['done-finale', 'Complete: every panel solved', 'trophy', 'Last light', 'Finish Eclipse', () => allSolved(storySec('finale')), () => [countOf(storySec('finale')), storySec('finale').length]],
   ['thirty', 'Complete: every panel solved', 'checks', 'Thirty for thirty', 'Solve every panel of one chapter (not an introduction)',
     () => POOL.some((s, si) => ['puzzles', 'mixed'].includes(s.group) && s.levels.length >= 20 && allSolved(LEVELS.filter(L => L.si === si)))],
+  ['everyshade', 'Complete: every panel solved', 'layers', 'Every shade', 'Solve every panel of a chapter in each Story section (not an introduction)',
+    () => STORY_SECS.every(g => regularIn(g).some(setDone)), () => [STORY_SECS.filter(g => regularIn(g).some(setDone)).length, 4]],
+  ['wholestory', 'Complete: every panel solved', 'scroll', 'The whole story', 'Solve every Story panel', () => allSolved(storyAll()), () => [countOf(storyAll()), storyAll().length]],
+  ['everything', 'Complete: every panel solved', 'total', 'Total eclipse', 'Solve every panel in the game', () => allSolved(gameAll()), () => [countOf(gameAll()), gameAll().length]],
   ['owl1', 'Milestones', 'owl', 'Night owl', '100 panels solved', () => solved.size >= 100, () => [Math.min(solved.size, 100), 100]],
   ['owl2', 'Milestones', 'owl', 'Night owl II', '250 panels solved', () => solved.size >= 250, () => [Math.min(solved.size, 250), 250]],
   ['owl3', 'Milestones', 'owl', 'Night owl III', '500 panels solved', () => solved.size >= 500, () => [Math.min(solved.size, 500), 500]],
@@ -1155,7 +1173,12 @@ const ACH = [
   ['fivedots', 'Skill', 'dots', 'Five dots', 'Solve a 5-dot panel', () => !!achStat.flags.fivedots],
   ['flawless', 'Skill', 'flawless', 'Flawless', 'Solve a 5-dot panel without Undo or Clear', () => !!achStat.flags.flawless, null, true],
   ['challenger', 'Challenges and Create', 'swords', 'Challenger', 'Solve your first challenge', () => solvedWith('challenges:') > 0],
+  ['chalchap', 'Challenges and Create', 'flag', 'Challenge met', 'Solve every panel of a Challenges chapter', () => setsOf('challenges').some(setDone)],
+  ['homagechap', 'Challenges and Create', 'rosette', 'Tribute', 'Solve every panel of a Homage chapter', () => setsOf('homage').some(setDone)],
+  ['chalall', 'Challenges and Create', 'crown', 'Challenges complete', 'Solve every Challenges panel', () => allSolved(chalAll('challenges')), () => [countOf(chalAll('challenges')), chalAll('challenges').length]],
   ['homage', 'Challenges and Create', 'heart', 'Homage', 'Solve every Homage panel', () => allSolved(LEVELS.filter(L => L.group === 'homage')), () => [countOf(LEVELS.filter(L => L.group === 'homage')), LEVELS.filter(L => L.group === 'homage').length]],
+  ['bothall', 'Challenges and Create', 'crown2', 'Master of light', 'Solve every Challenges and Homage panel',
+    () => allSolved(chalAll('challenges').concat(chalAll('homage'))), () => [countOf(chalAll('challenges').concat(chalAll('homage'))), chalAll('challenges').length + chalAll('homage').length]],
   ['maker', 'Challenges and Create', 'tools', 'Maker', 'Solve 10 panels you generated in Create', () => solvedWith('create:') >= 10, () => [Math.min(solvedWith('create:'), 10), 10]],
   ['shared', 'Challenges and Create', 'share', 'Shared light', 'Play a panel from a code', () => !!achStat.flags.shared],
   ['largedark', 'Challenges and Create', 'mountain', 'Large and dark', 'Solve a Large, 5-dot panel in Create', () => !!achStat.flags.largedark]
