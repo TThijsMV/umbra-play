@@ -60,8 +60,31 @@ body.create .setsband,body.create #prev{display:none}
 .resetband .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--soft);padding-bottom:28px}
 .resetlink{border:0;background:none;padding:4px 0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .resetlink:hover{color:var(--ink)}
-#reset-confirm button{min-height:38px;margin-left:6px}
-#reset-confirm .danger{background:#b3412e;border-color:#b3412e;color:#fff}
+#reset-confirm button,#areset-confirm button{min-height:38px;margin-left:6px}
+#reset-confirm .danger,#areset-confirm .danger{background:#b3412e;border-color:#b3412e;color:#fff}
+.resetband .wrap{flex-direction:column;align-items:flex-start}.resets{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+/* Achievements */
+.achbtn{position:relative}.soundbtn.achbtn[aria-pressed=true]{background:var(--ink);color:#f2c35c;border-color:var(--ink)}
+.achbtn em{position:absolute;top:-6px;right:-8px;font-style:normal;font-size:11px;line-height:16px;min-width:16px;padding:0 4px;border-radius:8px;background:#b8892e;color:#fff}
+.achbtn em:empty{display:none}
+.medal{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#14211d;color:#f2c35c;border:2px solid #b8892e}
+.medal svg{width:24px;height:24px}
+.ach.off .medal{background:transparent;color:var(--soft);border:2px dashed var(--line)}
+.achhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.achhead h2{margin:0;font-size:28px}.achhead small{font-size:16px;color:var(--soft);font-weight:400;margin-left:8px}
+.achhead button{margin-left:auto;min-height:40px}
+.achgrp h3{margin:22px 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--soft)}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.ach{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ach b{display:block;font-weight:600}.ach span{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.achbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px;max-width:160px}.achbar i{display:block;height:100%;background:#b8892e}
+body.achmode main.band,body.achmode .setsband,body.achmode #createbar,body.achmode #challengespage,body.achmode #createpage{display:none!important}
+.achtoast{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;align-items:center;gap:12px;background:#14211d;color:#f4f1e4;border-radius:16px;padding:10px 16px 10px 10px;box-shadow:0 8px 28px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100vw - 40px);transition:opacity .4s,transform .4s}
+.achtoast.out{opacity:0;transform:translateY(12px)}.achtoast[hidden]{display:none}
+.achtoast .medal{width:38px;height:38px}.achtoast .medal svg{width:20px;height:20px}
+.achtoast b{display:block;font-weight:600}.achtoast small{display:block;font-size:13px;color:#c9d3ce}.achtoast .kick{font-size:12px;color:#f2c35c;letter-spacing:.06em;text-transform:uppercase}
+@media (max-width:600px){.achtoast{left:50%;right:auto;transform:translateX(-50%)}.achtoast.out{transform:translate(-50%,12px)}}
+.achsum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--ink)}.achsum b{font-weight:600}.achsum .medal{width:32px;height:32px}.achsum .medal svg{width:18px;height:18px}
+.achsum button{border:0;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 4px}
 .soundbtn{align-self:center;width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--soft);padding:0}
 .soundbtn:hover{color:var(--ink)}.soundbtn[aria-pressed=false] .on,.soundbtn[aria-pressed=true] .off{display:none}
 body.editor-page .soundbtn{display:none}
@@ -187,6 +210,7 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
   <h1>Umbra<span class="subtitle">Draw the Dark</span></h1>
   <p>Cast shadows by drawing one line from the circle to the end.</p>
   <div class="hdright"><div class="modes" role="group" aria-label="Mode"><button id="mode-story" aria-pressed="true">Story</button><button id="mode-challenges" aria-pressed="false">Challenges</button><button id="mode-create" aria-pressed="false">Create</button></div>
+  <button id="achbtn" class="soundbtn achbtn" aria-pressed="false" aria-label="Achievements" title="Achievements"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg><em id="achcount"></em></button>
   <button id="sound" class="soundbtn" aria-pressed="true" aria-label="Sound" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9l6 6M22 9l-6 6"/></g></svg></button></div>
 </div></header>
 <section class="band challengespage" id="challengespage" hidden style="padding-top:0"><div class="wrap">
@@ -205,6 +229,12 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
   <h2>Create</h2>
   <p>Generate your own panels from the ideas you have learned. Coming in the full game.</p>
 </div></section>
+
+<section class="band achpage" id="achpage" hidden style="padding-top:0"><div class="wrap">
+  <div class="achhead"><h2>Achievements <small id="ach-total"></small></h2><button type="button" id="ach-back">Back to the game</button></div>
+  <div id="ach-list"></div>
+</div></section>
+<div id="achtoast" class="achtoast" hidden role="status" aria-live="polite"></div>
 
 <main class="band" style="padding-top:0"><div class="wrap stage">
   <div class="panel"><svg id="board" tabindex="0" role="application" aria-label="Puzzle board. Drag from the start circle, or use arrow keys."></svg></div>
@@ -233,9 +263,15 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 </div></section>
 
 <footer class="band resetband" id="resetband" style="padding-top:0"><div class="wrap">
+  <div class="achsum" id="achsum"></div>
+  <div class="resets">
   <button type="button" id="reset-ask" class="resetlink">Reset progress</button>
-  <span id="reset-confirm" hidden>Clear every solved panel in Story, Challenges and Create, and see the intros again? This can't be undone.
-    <button type="button" id="reset-yes" class="danger">Yes, reset</button> <button type="button" id="reset-no">Cancel</button></span>
+  <span id="reset-confirm" hidden>Clear every solved panel in Story, Challenges and Create, and see the intros again? Achievements stay. This can't be undone.
+    <button type="button" id="reset-yes" class="danger">Yes, reset progress</button> <button type="button" id="reset-no">Cancel</button></span>
+  <button type="button" id="areset-ask" class="resetlink">Reset achievements</button>
+  <span id="areset-confirm" hidden>Clear every achievement? Solved panels stay; achievements are earned again as you play on. This can't be undone.
+    <button type="button" id="areset-yes" class="danger">Yes, reset achievements</button> <button type="button" id="areset-no">Cancel</button></span>
+  </div>
 </div></footer>
 
 <dialog id="sectioncard" aria-labelledby="sc-title"><p class="sckick" id="sc-done"></p><h2 id="sc-title"></h2><p id="sc-text"></p>
@@ -1053,6 +1089,136 @@ function showSound() {
   b.setAttribute('aria-pressed', String(soundOn)); b.title = soundOn ? 'Sound on' : 'Sound off';
 }
 if ($('sound')) { $('sound').onclick = () => { soundOn = !soundOn; storeSaved('sound', soundOn); showSound(); }; showSound(); }
+/* ---- Achievements (21 Dec 2026, user's list; full game and demo, not debug or the editor) ----
+   Kept in the browser: 'ach' (id -> time earned), 'achstat' (streak of solves without a wrong finish,
+   chapters where Show answer was used, flags). Earned as you play and announced with a small toast; the page
+   (trophy button) shows all, with progress on the ones that count. Reset progress keeps them; Reset achievements
+   clears them, and they are earned again as you play on. On first start with this feature, ones already earned
+   by saved progress are given silently. */
+const ICON = {
+  sunrise: '<path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 5v3M5.6 8.6l2 2M18.4 8.6l-2 2M3 21h18"/>',
+  book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v13"/>',
+  half: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  moon: '<path d="M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5z"/>',
+  eclipse: '<circle cx="12" cy="12" r="6" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  halfv: '<circle cx="12" cy="12" r="8"/><path d="M4 12a8 8 0 0 1 16 0z" fill="currentColor"/>',
+  stars: '<path d="M8 3l1.5 3.5L13 8l-3.5 1.5L8 13l-1.5-3.5L3 8l3.5-1.5zM17 12l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/>',
+  checks: '<path d="M3 12l4 4 8-9M10 16l1 1 9-10"/>',
+  owl: '<path d="M18 13.5A6.5 6.5 0 0 1 10.5 6a6.5 6.5 0 1 0 7.5 7.5z"/><path d="M18 4l.6 1.4L20 6l-1.4.6L18 8l-.6-1.4L16 6l1.4-.6z" fill="currentColor"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  eyeoff: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/>',
+  dots: '<g fill="currentColor" stroke="none"><circle cx="4" cy="12" r="1.9"/><circle cx="8" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="16" cy="12" r="1.9"/><circle cx="20" cy="12" r="1.9"/></g>',
+  flawless: '<g fill="currentColor" stroke="none"><circle cx="4" cy="16" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="12" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/><circle cx="20" cy="16" r="1.9"/></g><path d="M9 6h6l2 2.5-5 4.5-5-4.5z"/>',
+  swords: '<path d="M4 4l9 9M4 4v3l9 9M4 4h3l9 9M14 17l3-3M16 19l3-3M20 4l-6 6M20 4v3M20 4h-3M6 18l2-2M4 20l2-2"/>',
+  heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  tools: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 0-2-2zM5 5l4 4M3 7l4-4"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  mountain: '<path d="M3 19l6-10 4 6 2-3 6 7z"/>',
+  hidden: '<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>'
+};
+const svgIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+let ACH_ON = MODE === 'game' && !DEBUG;
+let achGot = loadSaved('ach', null, v => v && typeof v === 'object' && !Array.isArray(v));
+const achFirstRun = achGot === null; if (!achGot) achGot = {};
+let achStat = loadSaved('achstat', { streak: 0, peek: [], flags: {} }, v => v && typeof v === 'object');
+achStat.peek = achStat.peek || []; achStat.flags = achStat.flags || {};
+let achClean = true;
+const storySec = g => LEVELS.filter(L => (L.sec || L.group) === g && ['learn', 'puzzles', 'mixed', 'finale'].includes(L.group));
+const allSolved = Ls => Ls.length > 0 && Ls.every(L => solved.has(L.key));
+const countOf = Ls => Ls.filter(L => solved.has(L.key)).length;
+const solvedWith = pre => [...solved].filter(k => k.startsWith(pre)).length;
+const chapKey = L => L ? L.group + ':' + (POOL[L.si].key || POOL[L.si].name) : '';
+const introSets = () => POOL.map((s, si) => [s, si]).filter(([s]) => s.group === 'learn' && s.levels.length);
+const secFirstOpen = g => { const si = (typeof STORY !== 'undefined' ? STORY : []).find(x => (POOL[x].sec || POOL[x].group) === g); return si !== undefined && chapterOpen(si) && LEVELS.some(L => L.si === si); };
+// id, group, icon, name, description, test() -> true when earned, progress() -> [have, need] (optional), hidden
+const ACH = [
+  ['firstlight', 'Story progress', 'sunrise', 'First light', 'Finish the Eyes introduction', () => { const e = introSets()[0]; return !!e && allSolved(LEVELS.filter(L => L.si === e[1])); }],
+  ['student', 'Story progress', 'book', 'Student of light', 'Finish every introduction', () => introSets().every(([, si]) => allSolved(LEVELS.filter(L => L.si === si))),
+    () => [introSets().filter(([, si]) => allSolved(LEVELS.filter(L => L.si === si))).length, introSets().length]],
+  ['reach-puzzles', 'Story progress', 'half', 'Into the penumbra', 'Reach Penumbra', () => secFirstOpen('puzzles')],
+  ['reach-mixed', 'Story progress', 'moon', 'Into the umbra', 'Reach Umbra', () => secFirstOpen('mixed')],
+  ['reach-finale', 'Story progress', 'eclipse', 'The eclipse', 'Reach Eclipse', () => secFirstOpen('finale')],
+  ['done-learn', 'Complete: every panel solved', 'sun', 'First Light complete', 'Solve every First Light panel', () => allSolved(storySec('learn')), () => [countOf(storySec('learn')), storySec('learn').length]],
+  ['done-puzzles', 'Complete: every panel solved', 'halfv', 'Penumbra complete', 'Solve every Penumbra panel', () => allSolved(storySec('puzzles')), () => [countOf(storySec('puzzles')), storySec('puzzles').length]],
+  ['done-mixed', 'Complete: every panel solved', 'stars', 'Umbra complete', 'Solve every Umbra panel', () => allSolved(storySec('mixed')), () => [countOf(storySec('mixed')), storySec('mixed').length]],
+  ['done-finale', 'Complete: every panel solved', 'trophy', 'Last light', 'Finish Eclipse', () => allSolved(storySec('finale')), () => [countOf(storySec('finale')), storySec('finale').length]],
+  ['thirty', 'Complete: every panel solved', 'checks', 'Thirty for thirty', 'Solve every panel of one chapter (not an introduction)',
+    () => POOL.some((s, si) => ['puzzles', 'mixed'].includes(s.group) && s.levels.length >= 20 && allSolved(LEVELS.filter(L => L.si === si)))],
+  ['owl1', 'Milestones', 'owl', 'Night owl', '100 panels solved', () => solved.size >= 100, () => [Math.min(solved.size, 100), 100]],
+  ['owl2', 'Milestones', 'owl', 'Night owl II', '250 panels solved', () => solved.size >= 250, () => [Math.min(solved.size, 250), 250]],
+  ['owl3', 'Milestones', 'owl', 'Night owl III', '500 panels solved', () => solved.size >= 500, () => [Math.min(solved.size, 500), 500]],
+  ['steady', 'Skill', 'target', 'Steady hand', '10 panels in a row without a wrong finish', () => achStat.streak >= 10, null, true],
+  ['nopeek', 'Skill', 'eyeoff', 'No peeking', 'Light a chapter (not an introduction) without Show answer', () => !!achStat.flags.nopeek],
+  ['fivedots', 'Skill', 'dots', 'Five dots', 'Solve a 5-dot panel', () => !!achStat.flags.fivedots],
+  ['flawless', 'Skill', 'flawless', 'Flawless', 'Solve a 5-dot panel without Undo or Clear', () => !!achStat.flags.flawless, null, true],
+  ['challenger', 'Challenges and Create', 'swords', 'Challenger', 'Solve your first challenge', () => solvedWith('challenges:') > 0],
+  ['homage', 'Challenges and Create', 'heart', 'Homage', 'Solve every Homage panel', () => allSolved(LEVELS.filter(L => L.group === 'homage')), () => [countOf(LEVELS.filter(L => L.group === 'homage')), LEVELS.filter(L => L.group === 'homage').length]],
+  ['maker', 'Challenges and Create', 'tools', 'Maker', 'Solve 10 panels you generated in Create', () => solvedWith('create:') >= 10, () => [Math.min(solvedWith('create:'), 10), 10]],
+  ['shared', 'Challenges and Create', 'share', 'Shared light', 'Play a panel from a code', () => !!achStat.flags.shared],
+  ['largedark', 'Challenges and Create', 'mountain', 'Large and dark', 'Solve a Large, 5-dot panel in Create', () => !!achStat.flags.largedark]
+].map(([id, group, icon, name, desc, test, progress, hidden]) => ({ id, group, icon, name, desc, test, progress, hidden }));
+// in the demo, only what the demo can reach
+const achList = () => DEMO ? ACH.filter(a => !['done-puzzles', 'done-mixed', 'done-finale', 'reach-mixed', 'reach-finale', 'homage', 'maker', 'shared', 'largedark', 'owl2', 'owl3'].includes(a.id) && (a.id !== 'student')) : ACH;
+const achSave = () => { storeSaved('ach', achGot); storeSaved('achstat', achStat); };
+let achQueue = [], achShowing = false;
+function achCheck(silent) {
+  if (!ACH_ON) return;
+  const fresh = achList().filter(a => !achGot[a.id] && (() => { try { return a.test(); } catch (e) { return false; } })());
+  for (const a of fresh) achGot[a.id] = Date.now();
+  if (fresh.length) achSave();
+  if (!silent) { achQueue.push(...fresh); achNext(); }
+  achRender();
+}
+function achNext() {
+  if (achShowing || !achQueue.length) return;
+  const a = achQueue.shift(), t = $('achtoast'); achShowing = true;
+  t.innerHTML = `<div class="medal">${svgIcon(a.icon)}</div><div><span class="kick">Achievement</span><b>${a.name}</b><small>${a.desc}</small></div>`;
+  t.classList.add('out'); t.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove('out')));
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.hidden = true; achShowing = false; achNext(); }, 420); }, 4200);
+}
+function achOnSolve(L) {
+  if (!ACH_ON || !L) return;
+  achStat.streak = (achStat.streak || 0) + 1;
+  const dots = L.difficulty || 1;
+  if (dots >= 5) { achStat.flags.fivedots = true; if (achClean) achStat.flags.flawless = true; }
+  if (L.group === 'create' && L.size === '5x5' && dots >= 5) achStat.flags.largedark = true;
+  if (typeof STORY !== 'undefined' && STORY.includes(L.si) && POOL[L.si].group !== 'learn' && isLit(L.si) && !achStat.peek.includes(chapKey(L))) achStat.flags.nopeek = true;   // a regular chapter, not an introduction
+  achSave(); achCheck();
+}
+function achOnFail() { if (!ACH_ON) return; achStat.streak = 0; achSave(); }
+function achPeek(L) { if (!ACH_ON || !L) return; const k = chapKey(L); if (!achStat.peek.includes(k)) { achStat.peek.push(k); achSave(); } }
+function achFlag(f) { if (!ACH_ON) return; achStat.flags[f] = true; achSave(); achCheck(); }
+function achReset() { achGot = {}; achStat = { streak: 0, peek: [], flags: {} }; achSave(); achRender(); }
+function achRender() {
+  if (!ACH_ON) return;
+  const list = achList(), got = list.filter(a => achGot[a.id]);
+  $('achcount').textContent = got.length || '';
+  const card = a => {
+    const on = !!achGot[a.id];
+    if (!on && a.hidden) return `<div class="ach off"><div class="medal">${svgIcon('hidden')}</div><div><b>Hidden</b><span>Keep playing</span></div></div>`;
+    const pr = !on && a.progress ? a.progress() : null;
+    return `<div class="ach${on ? '' : ' off'}"><div class="medal">${svgIcon(a.icon)}</div><div><b>${a.name}</b><span>${a.desc}</span>` +
+      (pr ? `<span>${pr[0]} of ${pr[1]}</span><div class="achbar"><i style="width:${Math.round(100 * pr[0] / (pr[1] || 1))}%"></i></div>` : '') + `</div></div>`;
+  };
+  const groups = [...new Set(list.map(a => a.group))];
+  $('ach-total').textContent = `${got.length} of ${list.length}`;
+  $('ach-list').innerHTML = groups.map(g => `<div class="achgrp"><h3>${g}</h3><div class="achgrid">${list.filter(a => a.group === g).map(card).join('')}</div></div>`).join('');
+  const latest = got.slice().sort((a, b) => achGot[b.id] - achGot[a.id]).slice(0, 5);
+  $('achsum').innerHTML = `<b>Achievements</b><span>${got.length} of ${list.length}</span>` + latest.map(a => `<span class="medal" title="${a.name}">${svgIcon(a.icon)}</span>`).join('') + `<button type="button" id="ach-all">See all</button>`;
+}
+function achOpen(on) {
+  document.body.classList.toggle('achmode', on);
+  $('achpage').hidden = !on; $('achbtn').setAttribute('aria-pressed', String(on));
+  if (on) { achRender(); window.scrollTo({ top: 0 }); $('ach-back').focus(); } else focusBoard();
+}
+$('achbtn').onclick = () => achOpen($('achpage').hidden);
+$('ach-back').onclick = () => achOpen(false);
+$('achtoast').onclick = () => achOpen(true);
+document.addEventListener('click', e => { if (e.target.id === 'ach-all') achOpen(true); });
+if (!ACH_ON) { $('achbtn').hidden = true; $('achsum').hidden = true; $('areset-ask').hidden = true; }
+
 /* When a solve lights a chapter and so opens the next one: a chapter gets a note in the side panel
    (go there, or stay); a new section gets a card ("Go" loads its first panel, whose intro film then plays). */
 function storyOpenSet() { return typeof STORY !== 'undefined' && curMode === 'story' && MODE === 'game' && !DEBUG ? new Set(STORY.filter(chapterOpen)) : null; }
@@ -1105,9 +1271,11 @@ function check() {
     renderSets();
     announceUnlock(openBefore);
     playSound('sparkle');
+    achOnSolve(LEVELS[idx]);
   } else {
     state = 'fail';
     playSound('wrong');
+    achOnFail();
     for (const b of bad) {
       if (b.kind === 'rival') { for (const k of B.rivals[b.key]) svg.querySelector('#s' + k.replace(',', '_'))?.classList.add('bad'); }
       else if (b.kind === 'lock') lockBad.add(b.key);
@@ -1180,8 +1348,8 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); $('next').click();
 });
 
-function undo() { if (path.length > 1 && state !== 'win') { touch(); visited.delete(nk(path.pop())); update(); } }
-function reset() { path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
+function undo() { if (path.length > 1 && state !== 'win') { touch(); achClean = false; visited.delete(nk(path.pop())); update(); } }
+function reset() { if (path.length > 1) achClean = false; path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
 $('undo').onclick = undo;
 // Clear (button or Escape) hands the keyboard back to the board, so the arrow keys work at once
 const focusBoard = () => { try { svg.focus({ preventScroll: true }); } catch (e) { svg.focus(); } };
@@ -1197,6 +1365,7 @@ $('reveal').onclick = () => {
   if (!revealArmed) { revealArmed = true; $('reveal').textContent = 'Sure? Click again'; setTimeout(() => { revealArmed = false; $('reveal').textContent = 'Show answer'; }, 3000); return; }
   revealArmed = false; $('reveal').textContent = 'Show answer';
   if (!(B.L.solution || []).length) { setMsg('This puzzle was saved without an answer.'); return; }
+  achPeek(LEVELS[idx]);
   path = solutionPath(B); visited = new Set(path.map(nk)); state = 'idle'; clearBad(); tip = null;
   update(); setMsg('Here is one line that works. Lines that differ only along the outer edge cast the same shadows, so they count too.');
 };
@@ -1274,6 +1443,9 @@ $('mode-create').addEventListener('click', () => setMode('create'));
 $('reset-ask').onclick = () => { $('reset-ask').hidden = true; $('reset-confirm').hidden = false; $('reset-no').focus(); };
 $('reset-no').onclick = () => { $('reset-confirm').hidden = true; $('reset-ask').hidden = false; $('reset-ask').focus(); };
 $('reset-yes').onclick = resetProgress;
+$('areset-ask').onclick = () => { $('areset-ask').hidden = true; $('areset-confirm').hidden = false; $('areset-no').focus(); };
+$('areset-no').onclick = () => { $('areset-confirm').hidden = true; $('areset-ask').hidden = false; $('areset-ask').focus(); };
+$('areset-yes').onclick = () => { achReset(); $('areset-confirm').hidden = true; $('areset-ask').hidden = false; };
 if (MODE === 'game') setMode(loadSaved('mode', 'story', v => v === 'story' || v === 'challenges'), true);
 const isOpen = (k, holdsCurrent) => k in folds ? folds[k] : holdsCurrent;
 const LOCKICON = '<svg class="lockicon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -1539,7 +1711,7 @@ $('c-codeform').addEventListener('submit', e => {
   loadBank(() => {
     const p = BANK.panels.find(x => x.id === code);
     if (!p) { $('c-stat').textContent = `No panel has the code ${code || '(empty)'}.`; return; }
-    playCreate(p); $('c-stat').textContent = `Panel ${code}.`;
+    playCreate(p); $('c-stat').textContent = `Panel ${code}.`; achFlag('shared');
   });
 });
 /* First-panel ghost hand (user choice A): on the very first Story panel, until it is solved, a faint finger
@@ -1588,6 +1760,7 @@ svg.addEventListener('pointerdown', stopGhost, true);
 document.addEventListener('keydown', e => { if (ghost && e.key !== 'Tab' && e.key !== 'Shift') stopGhost(); }, true);
 function load(i) {
   stopGhost();
+  achClean = true;
   $('unlock').hidden = true;
   const place = placeOf(LEVELS[i]);
   const first = lastPlace === null;
@@ -1647,6 +1820,7 @@ let first = fromHash();
 if (MODE === 'game' && !location.hash) { const m = inMode(); const u = curMode === 'story' ? storyFirst() : m.find(i => !solved.has(LEVELS[i].key)); first = u ?? m[0] ?? 0; }
 if (MODE === 'game' && location.hash && LEVELS[first] && modeOf(LEVELS[first]) !== curMode) setMode(modeOf(LEVELS[first]), true);
  load(first);
+if (ACH_ON) { if (achFirstRun) achCheck(true); else achRender(); }   // first start with achievements: give earned ones quietly
 }
 </script>
 </body>
