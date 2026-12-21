@@ -1060,6 +1060,7 @@ function announceUnlock(before) {
   if (!before) return;
   const cur = LEVELS[idx], fresh = STORY.filter(si => chapterOpen(si) && !before.has(si));
   if (!fresh.length) return;
+  if (POOL[cur.si].tag) return;   // an introduction just lit: Next already goes on into its chapter, so no note
   const si = fresh[0], s = POOL[si], first = LEVELS.findIndex(L => L.si === si && L.li === 0);
   const secOf = x => POOL[x].sec || POOL[x].group, here = POOL[cur.si], stay = here.tag ? chapName(here) : here.name;
   if (secOf(si) !== secOf(cur.si)) {
