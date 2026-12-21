@@ -1306,11 +1306,12 @@ function chapterOpen(si) {
   return POOL[si].levels.some((l, li) => solved.has(keyOf(POOL[si], li)));   // progress from before this rule
 }
 const isExtra = L => STORY.includes(L.si) && L.li >= coreOf(L.si);
-// Next / Prev in Story: open panels only; extras only while you are in that chapter's extras;
-// if nothing further is open (the chapter isn't lit yet), go to its first unsolved core panel.
+// Next / Prev in Story: open panels only, in order, extras included (after panel 5 comes panel 6;
+// 21 Dec 2026, user request). Jumping to a newly opened chapter is what the unlock note is for.
+// If nothing further is open (the chapter isn't lit yet), go to its first unsolved core panel.
 function storyStep(d) {
   const m = inMode(), k = m.indexOf(idx), cur = LEVELS[idx] || {};
-  const ok = i => { const L = LEVELS[i]; return chapterOpen(L.si) && (!isExtra(L) || (isExtra(cur) && L.si === cur.si)); };
+  const ok = i => chapterOpen(LEVELS[i].si);
   for (let j = k + d; j >= 0 && j < m.length; j += d) if (ok(m[j])) return m[j];
   if (d > 0) { const u = m.find(i => LEVELS[i].si === cur.si && !isExtra(LEVELS[i]) && !solved.has(LEVELS[i].key) && i !== idx); if (u !== undefined) return u; }
   return idx;
