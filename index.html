@@ -157,6 +157,7 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 .ctag{display:block;font-size:12px;font-weight:400;color:var(--soft);letter-spacing:.02em;margin-top:-2px}
 .lamp{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid var(--line);background:conic-gradient(var(--warm) calc(var(--f,0)*1turn),transparent 0)}
 .lamp.on{background:var(--warm);border-color:#b8892e}
+.setname .lamp{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-left:8px}
 .lv button.extra{width:auto;padding:0 12px;border-style:dashed;background:transparent;color:var(--soft);font-size:14px}
 .lv .tolight{color:#8a6420;font-size:14px;align-self:center}
 .set.closed>span,.set.closed .lv{color:var(--soft)}.set.closed .lv{font-size:14px;align-self:center}
@@ -1538,7 +1539,17 @@ function storyStep(d) {
   return idx;
 }
 const storyFirst = () => { const m = inMode(); return m.find(i => chapterOpen(LEVELS[i].si) && !isExtra(LEVELS[i]) && !solved.has(LEVELS[i].key)) ?? m[0]; };
+// The chapter's lamp after the chapter line above the panel ("Part 2 · Relay crystals · 1 of 30 ○"), 22 Dec 2026
+function setLamp() {
+  const L = LEVELS[idx], el = $('setname');
+  const old = el.querySelector('.lamp'); if (old) old.remove();
+  if (!L || curMode !== 'story' || MODE !== 'game' || typeof STORY === 'undefined' || !STORY.includes(L.si)) return;
+  const f = Math.min(1, coreDone(L.si) / (needOf(L.si) || 1)), i = document.createElement('i');
+  i.className = 'lamp' + (f >= 1 ? ' on' : ''); i.style.setProperty('--f', f); i.setAttribute('aria-hidden', 'true');
+  el.appendChild(i);
+}
 function renderStorySets(cur) {
+  setLamp();
   const label = (s, si) => `<span class="chap">${lamp(si)}<span>${s.name}${s.tag ? `<small class="ctag">${s.tag}</small>` : ''}</span></span>`;
   const lamp = si => { const f = Math.min(1, coreDone(si) / (needOf(si) || 1)); return `<i class="lamp${f >= 1 ? ' on' : ''}" style="--f:${f}" aria-hidden="true"></i>`; };
   const btn = (s, si, li) => { const i = LEVELS.findIndex(x => x.si === si && x.li === li);
