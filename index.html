@@ -1086,9 +1086,9 @@ const sfx = {};
    G5 then C6 with a soft echo (user's pick C, 25 Dec 2026). SYNTH sounds win over SOUNDS files of the same name. */
 let actx = null;
 function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } }
-function synthOut(c) {
+function synthOut(c, wetAmt = .22) {
   const g = c.createGain(); g.gain.value = .5; const d = c.createDelay(); d.delayTime.value = .18;
-  const fb = c.createGain(); fb.gain.value = .25; const wet = c.createGain(); wet.gain.value = .22;
+  const fb = c.createGain(); fb.gain.value = .25; const wet = c.createGain(); wet.gain.value = wetAmt;
   g.connect(c.destination); g.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(c.destination); return g;
 }
 function bump(c, dest, t, f0, f1, slide, len, vol) {   // one soft low bump: triangle through a low-pass, with a thump an octave down
@@ -1107,10 +1107,10 @@ const SYNTH = {
     const m = c.createGain(); m.gain.value = .42; m.connect(c.destination); const t = c.currentTime + .02;
     bump(c, m, t, 155, 155, 0, .06, .6); bump(c, m, t + .075, 180, 143, .03, .2, .75);
   },
-  sparkle(c) {   // muffled a little (25 Dec 2026): quieter, low-pass at 2.2 kHz, softer top partials
-    const out = synthOut(c), d = c.createBiquadFilter(), t = c.currentTime + .02;
-    d.type = 'lowpass'; d.frequency.value = 2200; d.Q.value = .5; out.gain.value = .32; d.connect(out);
-    [[783.99, 0], [1046.5, .13]].forEach(([f, dt]) => [[1, .32], [4, .05], [10, .012]].forEach(([m, a]) => {
+  sparkle(c) {   // "more muffled" (user's pick, 25 Dec 2026): quiet, low-pass at 1.3 kHz, almost no ring, shorter echo
+    const out = synthOut(c, .14), d = c.createBiquadFilter(), t = c.currentTime + .02;
+    d.type = 'lowpass'; d.frequency.value = 1300; d.Q.value = .5; out.gain.value = .24; d.connect(out);
+    [[783.99, 0], [1046.5, .13]].forEach(([f, dt]) => [[1, .32], [4, .025]].forEach(([m, a]) => {
       const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * m;
       g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(a, t + dt + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dt + (m === 1 ? .7 : .15));
       o.connect(g); g.connect(d); o.start(t + dt); o.stop(t + dt + .8);
