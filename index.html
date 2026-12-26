@@ -1884,7 +1884,8 @@ function load(i) {
   }
   if (Lv.group !== 'create' && location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
   if (MODE === 'game' && !DEBUG && i === LEVELS.findIndex(L => L.group === 'learn') && !solved.has(Lv.key)) startGhost();
-  maybeIntro(Lv.sec);
+  // First Light's film waits for its first regular chapter (Eyes), after the Eyes introduction (26 Dec 2026)
+  if (!(Lv.sec === 'learn' && POOL[Lv.si].group === 'learn')) maybeIntro(Lv.sec);
 }
 // Debug: the panel's difficulty, worked out as in umbra/core.py (difficulty_of; bands 10, 28, 55, 95).
 function showCalc(Lv) {
