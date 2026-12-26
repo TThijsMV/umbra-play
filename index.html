@@ -947,6 +947,15 @@ function drawBoard() {
   });
   // the line
   s += `<g id="line" filter="url(#glow)"><circle id="startdot" cx="${sx}" cy="${sy}" r="25" fill="${'#f4f1e4'}" opacity="0"/><polyline id="poly" points="" fill="none" stroke="#f4f1e4" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  // "Start" and "End" written next to the circle and the end on the first two panels of the game (26 Dec 2026,
+  // players did not see what to do); in the margin, outside the board
+  const Lh = MODE === 'game' && typeof LEVELS !== 'undefined' && LEVELS[idx];
+  if (Lh && Lh.group === 'learn' && Lh.li < 2 && Lh.si === POOL.findIndex(x => x.group === 'learn')) {
+    const lab = (x, y, t, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" font-size="24" font-weight="600" letter-spacing="1" fill="#f4f1e4" opacity=".9" style="pointer-events:none">${t}</text>`;
+    const so = outward(B.start), eo = outward(B.end);
+    s += so[1] ? lab(sx, sy + so[1] * 50, 'Start', 'middle') : lab(sx + so[0] * 34, sy - 40, 'Start', so[0] > 0 ? 'start' : 'end');
+    s += eo[1] ? lab(tx + 22, (ey + ty) / 2, 'End', 'start') : lab((ex + tx) / 2, ey - 34, 'End', 'middle');
+  }
   // symbols on top
   const rivalSet = new Set(B.rivals.flat());
   for (const [k, lp] of B.lamps) {
