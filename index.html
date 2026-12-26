@@ -999,7 +999,8 @@ function drawBoard() {
 }
 
 let lockBad = new Set();
-const pulseOn = () => MODE === 'game' && typeof LEVELS !== 'undefined' && !!LEVELS[idx] && LEVELS[idx].group === 'learn' && LEVELS[idx].si === POOL.findIndex(x => x.group === 'learn');
+// not on panel 1, where the ghost hand already shows the line (too busy, 26 Dec 2026)
+const pulseOn = () => MODE === 'game' && typeof LEVELS !== 'undefined' && !!LEVELS[idx] && LEVELS[idx].group === 'learn' && LEVELS[idx].li > 0 && LEVELS[idx].si === POOL.findIndex(x => x.group === 'learn');
 function pulseState() {
   const ps = $('pulse-start'), pe = $('pulse-end'); if (!ps || !pe) return;
   const started = path.length > 0 && state !== 'win';
