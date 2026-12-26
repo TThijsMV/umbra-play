@@ -155,6 +155,10 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 /* Story progression (A + B): lamps, the first five panels of a chapter, extras behind "+N more", closed lines */
 .set>span.chap{display:flex;align-items:center;gap:10px}
 .ctag{display:block;font-size:12px;font-weight:400;color:var(--soft);letter-spacing:.02em;margin-top:-2px}
+.pulse{fill:#ffd98a;opacity:0;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite;pointer-events:none}
+.pulse.off{animation:none;opacity:0}
+@keyframes pulse{0%{opacity:.55;transform:scale(1)}70%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(2.1)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:.35}.pulse.off{opacity:0}}
 .hintmark{opacity:0;animation:hintin .5s ease forwards}@keyframes hintin{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.hintmark{animation:none;opacity:1}}
 .lamp{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid var(--line);background:conic-gradient(var(--warm) calc(var(--f,0)*1turn),transparent 0)}
@@ -950,6 +954,8 @@ function drawBoard() {
     const [x1, y1] = cc(parse(a)), [x2, y2] = cc(parse(b));
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff6a55" stroke-opacity=".5" stroke-width="4" stroke-dasharray="4 12" stroke-linecap="round"/>`;
   });
+  // pulsing glows on the start (until drawing begins) and then on the end (until solved); Eyes introduction only (26 Dec 2026)
+  if (pulseOn()) s += `<circle id="pulse-start" class="pulse" cx="${sx}" cy="${sy}" r="25"/><circle id="pulse-end" class="pulse off" cx="${tx}" cy="${ty}" r="18"/>`;
   // the line
   s += `<g id="line" filter="url(#glow)"><circle id="startdot" cx="${sx}" cy="${sy}" r="25" fill="${'#f4f1e4'}" opacity="0"/><polyline id="poly" points="" fill="none" stroke="#f4f1e4" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   // Start and end marked on the first two panels of the game (26 Dec 2026, players did not see what to do), in the
@@ -993,7 +999,15 @@ function drawBoard() {
 }
 
 let lockBad = new Set();
+const pulseOn = () => MODE === 'game' && typeof LEVELS !== 'undefined' && !!LEVELS[idx] && LEVELS[idx].group === 'learn' && LEVELS[idx].si === POOL.findIndex(x => x.group === 'learn');
+function pulseState() {
+  const ps = $('pulse-start'), pe = $('pulse-end'); if (!ps || !pe) return;
+  const started = path.length > 0 && state !== 'win';
+  ps.classList.toggle('off', path.length > 0 || state === 'win');
+  pe.classList.toggle('off', !started);
+}
 function update() {
+  pulseState();
   const walls = pathWalls(path);
   const { cols } = lighting(B, walls);
   for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
@@ -1365,7 +1379,7 @@ function check() {
   const bad = failures(B, pathWalls(path));
   clearBad();
   if (!bad.length) {
-    state = 'win';
+    state = 'win'; pulseState();
     svg.classList.add('win-pulse');
     
     const openBefore = storyOpenSet();
