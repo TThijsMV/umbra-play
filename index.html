@@ -195,7 +195,7 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 @keyframes glow{40%{filter:brightness(1.35)}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}
   /* phones and narrow tablets (28 Dec 2026): chapter line, title and difficulty above the board, the rest below */
-  .stage{display:flex;flex-direction:column;gap:0}
+  .stage{display:flex;flex-direction:column;gap:0;align-items:stretch}
   .side{display:contents}
   #setname{order:-3}.side h2#title{order:-2;margin:2px 0 4px}#pips{order:-1;margin-bottom:12px}
   .panel{order:0;width:100%}
@@ -1761,7 +1761,7 @@ function maybeIntro(group) {
 // showing only the section and part that hold the current panel (choices within one part are kept).
 // "Rules on this panel" is open by default on every panel (tutorials too) and folds only when the
 // player folds it; that choice is remembered (also across parts, sections and reloads) until they open it again.
-let rulesOpen = loadSaved('rules', true, v => typeof v === 'boolean');
+let rulesOpen = loadSaved('rules', !narrow(), v => typeof v === 'boolean');
 $('rules').addEventListener('toggle', () => {
   if ($('rules').open === rulesOpen) return;          // our own reset on load, not the player
   rulesOpen = $('rules').open; storeSaved('rules', rulesOpen);
