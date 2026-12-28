@@ -193,7 +193,14 @@ summary.lockedgrp h3,summary.lockedgrp b,summary.lockedgrp span{color:var(--soft
 @keyframes blink{50%{opacity:.25}}
 .win-pulse .cell{animation:glow 1.45s ease 1}
 @keyframes glow{40%{filter:brightness(1.35)}}
-@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}
+  /* phones and narrow tablets (28 Dec 2026): chapter line, title and difficulty above the board, the rest below */
+  .stage{display:flex;flex-direction:column;gap:0}
+  .side{display:contents}
+  #setname{order:-3}.side h2#title{order:-2;margin:2px 0 4px}#pips{order:-1;margin-bottom:12px}
+  .panel{order:0;width:100%}
+  .side>*:not(#setname):not(#title):not(#pips){order:1}
+  .side>#msg,.side>.unlock,.side>.btns{margin-top:14px}}
 @media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.side h2{font-size:26px}}
 /* Section intros: rendered charcoal videos (intro/section-N.mp4, made by tools/intro_render/render.py) */
 #intro{position:fixed;inset:0;z-index:50;background:#16140f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:1;transition:opacity .45s;cursor:pointer}
@@ -1572,7 +1579,9 @@ $('areset-ask').onclick = () => { $('areset-ask').hidden = true; $('areset-confi
 $('areset-no').onclick = () => { $('areset-confirm').hidden = true; $('areset-ask').hidden = false; $('areset-ask').focus(); };
 $('areset-yes').onclick = () => { achReset(); $('areset-confirm').hidden = true; $('areset-ask').hidden = false; };
 if (MODE === 'game') setMode(loadSaved('mode', 'story', v => v === 'story' || v === 'challenges'), true);
-const isOpen = (k, holdsCurrent) => k in folds ? folds[k] : holdsCurrent;
+// On phones and narrow tablets every section and part starts closed until the player opens it (28 Dec 2026)
+const narrow = () => !!(window.matchMedia && matchMedia('(max-width: 860px)').matches);
+const isOpen = (k, holdsCurrent) => k in folds ? folds[k] : holdsCurrent && !narrow();
 const LOCKICON = '<svg class="lockicon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 function demoCard(kind) {
   const more = POOL.reduce((n, s) => n + (s.locked || 0), 0);
