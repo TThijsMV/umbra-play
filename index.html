@@ -40,6 +40,7 @@ h1 .subtitle{display:block;font-weight:500;font-size:.36em;letter-spacing:.32em;
 header p{margin:0;color:var(--soft);font-size:17px;flex:1 1 280px;max-width:520px}
 .hdright{margin-left:auto;align-self:center;display:flex;align-items:center;gap:10px}
 .modes{display:inline-flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:14px}
+.modes[hidden]{display:none}
 .modes button{min-height:38px;border:0;border-radius:11px;background:transparent;color:var(--soft);padding:0 16px}
 .modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .createbar .wrap{display:flex;flex-direction:column;gap:12px}
@@ -1354,7 +1355,7 @@ function announceUnlock(before) {
   }
   if (here.tag) {     // an introduction finished: congratulate; Next goes on into its chapter anyway, so one button
     $('ul-lit').textContent = `Well done! You finished the ${here.name} introduction.`;
-    $('ul-open').textContent = `Chapter ${s.name} is open.`;
+    $('ul-open').textContent = `Chapter ${s.name} is open.` + (HIDE_CHALLENGES && cur.si === LEVELS.find(L => L.group === 'learn').si ? ' Challenges are open too, at the top of the page.' : '');
     $('ul-go').textContent = `Continue to ${s.name}`; $('ul-stay').hidden = true;
     $('ul-go').onclick = () => load(first);
     $('unlock').hidden = false;
@@ -1377,7 +1378,7 @@ function check() {
     svg.classList.add('win-pulse');
     
     const openBefore = storyOpenSet();
-    solved.add(LEVELS[idx].key); save();
+    solved.add(LEVELS[idx].key); save(); showModes();
     setMsg(idx !== inMode().slice(-1)[0] ? 'Solved. The light falls exactly where it should.' : 'Solved, and that was the last panel. Well played.', 'win');
     requestAnimationFrame(rippleShadows);
     renderSets();
@@ -1438,6 +1439,10 @@ svg.addEventListener('pointerup', e => {
 }, true);
 svg.addEventListener('pointercancel', () => { swipe = null; }, true);
 
+// The keys that clear the line: Escape, or C and Delete in the CrazyGames build (there Escape leaves
+// fullscreen, and the portal asks games not to use it).
+const CLEAR_KEYS = /*CLEAR_KEYS*/['Escape'];
+const isClear = e => CLEAR_KEYS.includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey;
 svg.addEventListener('keydown', e => {
   const dirs = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
   if (dirs[e.key]) {
@@ -1449,7 +1454,7 @@ svg.addEventListener('keydown', e => {
     tip = null;
     if (same(path[path.length - 1], B.end)) check(); else update();
   } else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
-  else if (e.key === 'Escape') { reset(); }
+  else if (isClear(e)) { reset(); }
 });
 // A solved panel: Enter goes on to the next one (from the board, or when nothing else has focus;
 // a focused button keeps its own Enter).
@@ -1463,11 +1468,11 @@ document.addEventListener('keydown', e => {
 function undo() { if (path.length > 1 && state !== 'win') { touch(); achClean = false; lastFail = ''; visited.delete(nk(path.pop())); update(); } }
 function reset() { lastFail = ''; if (path.length > 1) achClean = false; if (achRevealed) achRevealCleared = true; path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
 $('undo').onclick = undo;
-// Clear (button or Escape) hands the keyboard back to the board, so the arrow keys work at once
+// Clear (button or key) hands the keyboard back to the board, so the arrow keys work at once
 const focusBoard = () => { try { svg.focus({ preventScroll: true }); } catch (e) { svg.focus(); } };
 $('reset').onclick = () => { reset(); focusBoard(); };
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || e.target === svg || e.defaultPrevented) return;
+  if (!isClear(e) || e.target === svg || e.defaultPrevented) return;
   if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
   if (e.target.closest && e.target.closest('input, textarea, select, dialog, [role=dialog]')) return;
   e.preventDefault(); reset(); focusBoard();
@@ -1529,10 +1534,18 @@ folds = loadSaved('folds', {}, v => v && typeof v === 'object' && !Array.isArray
 // Story (everything else) or Challenges (big panels on one to three ideas, and Homage). Each mode keeps its own
 // place; with no Challenges panels the Challenges page only says they are coming.
 let curMode = 'story';
+// Build switch (web/build.py; on in the CrazyGames build): the Story / Challenges buttons stay hidden until the Eyes
+// introduction, the game's first chapter, is finished, so a new player can't land on a 5-dot panel. Anyone who has
+// already solved a Challenges panel keeps them.
+const HIDE_CHALLENGES = /*HIDE_CHALLENGES*/false;
+const challengesOpen = () => !HIDE_CHALLENGES || MODE !== 'game' || DEBUG || LEVELS.some(L => CHALLENGE_IDS.includes(L.group) && solved.has(L.key)) ||
+  LEVELS.filter(L => L.group === 'learn' && L.si === LEVELS.find(x => x.group === 'learn').si).every(L => solved.has(L.key));
+const showModes = () => { document.querySelector('.modes').hidden = !challengesOpen(); };
 const lastIn = {};
 function setMode(m, boot) {
   if (curMode !== m && LEVELS[idx]) lastIn[curMode] = idx;
-  curMode = m === 'challenges' ? 'challenges' : m === 'create' && SHOW_CREATE ? 'create' : 'story';
+  curMode = m === 'challenges' && challengesOpen() ? 'challenges' : m === 'create' && SHOW_CREATE ? 'create' : 'story';
+  showModes();
   const chal = curMode === 'challenges', create = curMode === 'create';
   const empty = (chal && !LEVELS.some(L => CHALLENGE_IDS.includes(L.group)));
   document.body.classList.toggle('challenges', empty);
@@ -1881,6 +1894,7 @@ function load(i) {
   COLOURPANEL = Lv.lamps.some(l => l[2] !== 'W') || Lv.targets.length > 0 || (Lv.filters || []).length > 0 ||
                 (Lv.cpools || []).length > 0 || (Lv.locks || []).some(l => l[2] !== 'W');
   path = []; visited = new Set(); tip = null; state = 'idle';
+  clearBad();   // drops the solved panel's glow, or the new board would flash as if solved
   drawBoard(); update();
   const part = Lv.group === 'create' ? '' : Lv.group === 'challenges' || Lv.group === 'homage' ? TEXT.sections[Lv.group] + ' · ' : POOL[Lv.si].part ? `Part ${POOL[Lv.si].part} · ` : '';
   $('setname').textContent = Lv.group === 'create' ? `Create · ${createSizeName(Lv.size)} · code ${Lv.id}` : `${part}${POOL[Lv.si].tag ? chapName(POOL[Lv.si]) : Lv.set} · ${Lv.li + 1} of ${POOL[Lv.si].levels.length}`;
@@ -1923,7 +1937,7 @@ function showCalc(Lv) {
 
 let editing = false, playtest = false;
 
-const fromHash = () => { const m = /^#l(\d+)$/.exec(location.hash); return m ? Math.min(LEVELS.length, Math.max(1, +m[1])) - 1 : 0; };
+const fromHash = () => { const m = /^#l(\d+)$/.exec(location.hash), i = m ? Math.min(LEVELS.length, Math.max(1, +m[1])) - 1 : 0; return modeOf(LEVELS[i]) === 'challenges' && !challengesOpen() ? storyFirst() : i; };
 window.addEventListener('hashchange', () => { if (MODE !== 'game') return; const i = fromHash(); if (i !== idx) load(i); });
 let first = fromHash();
 if (MODE === 'game' && !location.hash) { const m = inMode(); const u = curMode === 'story' ? storyFirst() : m.find(i => !solved.has(LEVELS[i].key)); first = u ?? m[0] ?? 0; }
