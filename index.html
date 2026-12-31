@@ -988,6 +988,17 @@ function drawBoard() {
   for (const [e, k] of B.filters) s += filterBadgeSVG(e, k);   // filter badges above clues and crystals
   s += '<g id="locks"></g>';   // drawn live in update(), above the clues: open or shut depending on the light
   svg.innerHTML = s;
+  // Start / End marks: the side room fits the marks themselves (31 Dec 2026, user report: the fixed 150 left wide
+  // empty margins, so the first two boards were drawn smaller than they had to be). Room only where the marks are;
+  // the board sits a little off centre, which is hard to see.
+  if (EX) {
+    let lo = 0, hi = W, top = 0, bot = H;
+    svg.querySelectorAll('.hintmark').forEach(g => { const bb = g.getBBox(); lo = Math.min(lo, bb.x); hi = Math.max(hi, bb.x + bb.width); top = Math.min(top, bb.y); bot = Math.max(bot, bb.y + bb.height); });
+    const pad = 16, x0 = lo < 0 ? Math.floor(lo - pad) : 0, x1 = hi > W ? Math.ceil(hi + pad) : W;
+    const y0 = top < 0 ? Math.floor(top - pad) : 0, y1 = bot > H ? Math.ceil(bot + pad) : H;
+    svg.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+    svg.style.maxWidth = (x1 - x0) + 'px';
+  }
 }
 
 let lockBad = new Set();
