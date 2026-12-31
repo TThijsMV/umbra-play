@@ -156,6 +156,10 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
 .pulse.off{animation:none;opacity:0}
 @keyframes pulse{0%{opacity:.55;transform:scale(1)}70%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(2.1)}}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:.35}.pulse.off{opacity:0}}
+/* Early warning (31 Dec 2026, user's pick A, to try): a red ring pulses on an open eye the line has cut off from the light */
+.eyewarn{fill:none;stroke:var(--coral);stroke-width:6;pointer-events:none;animation:eyewarn 1.4s ease-in-out infinite}
+@keyframes eyewarn{0%,100%{opacity:.3}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.eyewarn{animation:none;opacity:.85}}
 .hintmark{opacity:0;animation:hintin .5s ease forwards}@keyframes hintin{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.hintmark{animation:none;opacity:1}}
 .lamp{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid var(--line);background:conic-gradient(var(--warm) calc(var(--f,0)*1turn),transparent 0)}
@@ -975,6 +979,7 @@ function drawBoard() {
     const [cx, cy] = cc(lp.c);
     s += `<g id="s${k.replace(',', '_')}">${lampSVG(cx, cy, lp.col, B.numbers.has(k) ? B.numbers.get(k) : null, rivalSet.has(k), lp.dirs)}</g>`;
   }
+  s += '<g id="eyewarn"></g>';   // early warning rings, under the eyes (update() fills it)
   for (const [k, open] of B.eyes) { const [cx, cy] = cc(parse(k)); s += `<g id="s${k.replace(',', '_')}">${eyeSVG(cx, cy, open)}</g>`; }
   for (const [k, t] of B.targets) { const [cx, cy] = cc(parse(k)); s += `<g id="s${k.replace(',', '_')}">${targetSVG(cx, cy, t)}</g>`; }
   for (const [k, n] of B.bright) { const [cx, cy] = cc(parse(k)); s += `<g id="s${k.replace(',', '_')}">${brightSVG(cx, cy, n)}</g>`; }
@@ -1003,6 +1008,18 @@ function pulseState() {
   ps.classList.toggle('off', path.length > 0 || state === 'win');
   pe.classList.toggle('off', !started);
 }
+// Early warning (31 Dec 2026, user's pick A, to try; set EYE_WARN to false to turn it off): light only shrinks as the line
+// grows, so an open eye that the line has left dark can never be lit again by drawing on; a red ring pulses round it
+// until the player undoes or clears. Only while drawing, not after a solve, and in the editor only in play test.
+const EYE_WARN = true;
+function eyeWarn(cols) {
+  const g = $('eyewarn'); if (!g) return;
+  let ed = false; try { ed = editing && !playtest; } catch (e) {}
+  let s = '';
+  if (EYE_WARN && !ed && path.length > 1 && state !== 'win')
+    for (const [k, open] of B.eyes) if (open && !cellColour(B, k, cols)) { const [cx, cy] = cc(parse(k)); s += `<circle class="eyewarn" cx="${cx}" cy="${cy}" r="${C * .38}"/>`; }
+  g.innerHTML = s;
+}
 function update() {
   pulseState();
   const walls = pathWalls(path);
@@ -1017,6 +1034,7 @@ function update() {
   let i = 0, ls = '';
   for (const [e, k] of B.locks) ls += lockSVG(e, k, lockOpen(B, e, cols), i++);
   $('locks').innerHTML = ls;
+  eyeWarn(cols);
   [...B.locks.keys()].forEach((e, j) => { if (lockBad.has(e)) $('lk' + j).classList.add('bad'); });
   const pts = path.map(P);
   if (tip) pts.push(tip);
