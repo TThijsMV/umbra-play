@@ -96,6 +96,9 @@ body.editor-page .modes{display:none}
   border-radius:26px;padding:clamp(10px,2vw,22px);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(0,0,0,.6),0 0 0 1px #1d2b28}
 #board{display:block;width:100%;height:auto;max-height:76vh;margin:0 auto;touch-action:none;outline:none;border-radius:16px;cursor:crosshair}
 #board:focus-visible{box-shadow:0 0 0 3px var(--warm)}
+/* Focus ring only for keyboard players (31 Dec 2026, user report: on phones it showed after a tap, because the game
+   gives the board focus by code); the last input decides, see the input listeners below */
+html[data-input=pointer] #board:focus-visible{box-shadow:none}
 .cell{transition:fill .18s ease}
 .side h2{font-size:32px;line-height:1.05;margin:2px 0 8px;font-weight:700;text-wrap:balance}
 .setname{color:var(--soft);font-size:15px}
@@ -1496,6 +1499,9 @@ function undo() { if (path.length > 1 && state !== 'win') { touch(); achClean = 
 function reset() { lastFail = ''; if (path.length > 1) achClean = false; if (achRevealed) achRevealCleared = true; path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
 $('undo').onclick = undo;
 // Clear (button or key) hands the keyboard back to the board, so the arrow keys work at once
+// Last input: a tap, click or pen hides the board's focus ring, a key brings it back (31 Dec 2026)
+document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, true);
+document.addEventListener('keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) document.documentElement.dataset.input = 'keyboard'; }, true);
 const focusBoard = () => { try { svg.focus({ preventScroll: true }); } catch (e) { svg.focus(); } };
 $('reset').onclick = () => { reset(); focusBoard(); };
 document.addEventListener('keydown', e => {
