@@ -1443,7 +1443,7 @@ svg.addEventListener('pointercancel', () => { swipe = null; }, true);
 // fullscreen, and the portal asks games not to use it).
 const CLEAR_KEYS = /*CLEAR_KEYS*/['Escape'];
 const isClear = e => CLEAR_KEYS.includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey;
-svg.addEventListener('keydown', e => {
+function boardKey(e) {
   const dirs = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
   if (dirs[e.key]) {
     e.preventDefault();
@@ -1455,6 +1455,21 @@ svg.addEventListener('keydown', e => {
     if (same(path[path.length - 1], B.end)) check(); else update();
   } else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
   else if (isClear(e)) { reset(); }
+}
+svg.addEventListener('keydown', boardKey);
+// Keyboard focus (31 Dec 2026): any press on the board gives it the keyboard again (drawing calls
+// preventDefault, which stops the browser from focusing it), and when nothing has focus (after a click
+// on the page background or a scroll) the arrow keys and Backspace still drive the board, and so do
+// the arrow keys while one of the page's buttons has focus (after clicking Undo or Previous).
+svg.addEventListener('pointerdown', () => { if (document.activeElement !== svg) focusBoard(); });
+document.addEventListener('keydown', e => {
+  const t = e.target, free = t === document.body || t === document.documentElement;
+  const btn = t.closest && t.closest('button, summary') && !t.closest('dialog, [role=dialog], #achpage, #editor');
+  if (!free && !(btn && /^Arrow/.test(e.key))) return;      // a focused button still keeps Backspace, Enter and Space
+  if (!/^Arrow|^Backspace$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if (document.body.classList.contains('achmode') || !svg.getClientRects().length) return;
+  if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
+  focusBoard(); boardKey(e);
 });
 // A solved panel: Enter goes on to the next one (from the board, or when nothing else has focus;
 // a focused button keeps its own Enter).
