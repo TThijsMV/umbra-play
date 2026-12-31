@@ -28,7 +28,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#d6ddd6,#0a100f);--ink:light-dark(#14201e,#e3ebe6);--soft:light-dark(#4b5c58,#9db0aa);
   --card:light-dark(#e6ebe5,#121c1a);--line:light-dark(#b9c4bd,#22302d);
-  --stone:#101a18;--groove:#2e4642;--rim:#2c3e3a;--ivory:#f4f1e4;--coral:#ff6a55;--warm:#ffe9b8}
+  --stone:#101a18;--groove:#46655f;--rim:#2c3e3a;--ivory:#f4f1e4;--coral:#ff6a55;--warm:#ffe9b8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
@@ -924,11 +924,12 @@ function drawBoard() {
     s += `<rect class="cell" id="c${x}_${y}" x="${M + x * C}" y="${M + y * C}" width="${C}" height="${C}" fill="${DARK}"/>`;
   s += '</g>';
   // grooves (walkable edges) and breaks
-  // Groove colour lifted for contrast on phones (variant B); the sun-side border keeps its warm tint.
+  // Groove colour lifted for contrast on phones (variant B), and one step more on 31 Dec 2026 so breaks stand out
+  // (option B, with wider breaks, option A); the sun-side border keeps its warm tint, lifted the same step.
   const groove = (a, b, gap, sunEdge) => {
-    const [x1, y1] = P(a), [x2, y2] = P(b), col = sunEdge ? '#4a4230' : '#2e4642';
+    const [x1, y1] = P(a), [x2, y2] = P(b), col = sunEdge ? '#625738' : '#46655f';
     if (!gap) return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="18" stroke-linecap="round"/>`;
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, k = 0.28;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, k = 0.36;   // wider breaks (31 Dec 2026, option A)
     return `<line x1="${x1}" y1="${y1}" x2="${mx - (x2 - x1) * k}" y2="${my - (y2 - y1) * k}" stroke="${col}" stroke-width="18" stroke-linecap="round"/>` +
            `<line x1="${mx + (x2 - x1) * k}" y1="${my + (y2 - y1) * k}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="18" stroke-linecap="round"/>`;
   };
@@ -937,8 +938,8 @@ function drawBoard() {
   for (const [e, k] of B.filters) s += filterSVG(e, k);
   // start and end
   const [sx, sy] = P(B.start), [ex, ey] = P(B.end), [tx, ty] = endTip();
-  s += `<line x1="${ex}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#2e4642" stroke-width="18" stroke-linecap="round"/>`;
-  s += `<circle cx="${sx}" cy="${sy}" r="25" fill="#2e4642"/>`;
+  s += `<line x1="${ex}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#46655f" stroke-width="18" stroke-linecap="round"/>`;
+  s += `<circle cx="${sx}" cy="${sy}" r="25" fill="#46655f"/>`;
   s += sunSVG();
   // rival connectors
   B.rivals.forEach(([a, b], i) => {
@@ -1535,8 +1536,8 @@ function rulesFor(Lv) {
   if ((Lv.filters || []).length) r.push([mini(`<g transform="translate(-20 0)">${filterSVGmini()}</g>`), TEXT.rules.filter]);
   if ((Lv.cpools || []).length) r.push([mini(cpoolSVG(50, 50, 1, 4)), TEXT.rules.colour_pool]);
   if ((Lv.cchambers || []).length) r.push([mini(cchamberSVG(50, 50, 3, 4)), TEXT.rules.colour_chamber]);
-  if ((Lv.locks || []).length) r.push([mini(`<line x1="50" y1="8" x2="50" y2="92" stroke="#2e4642" stroke-width="16" stroke-linecap="round"/><line x1="50" y1="8" x2="50" y2="44" stroke="#4cd07a" stroke-opacity=".45" stroke-width="16" stroke-linecap="round"/><circle cx="50" cy="26" r="9" fill="#0e1716"/><circle cx="50" cy="26" r="6" fill="#f4f1e4"/><rect x="39" y="56" width="22" height="34" rx="4" fill="#3a4b47" stroke="#0e1716" stroke-width="2"/><circle cx="50" cy="71.5" r="7" fill="#f4f1e4"/><circle cx="50" cy="70" r="2.1" fill="#0e1716"/><rect x="48.8" y="70.8" width="2.4" height="5.6" fill="#0e1716"/>`), TEXT.rules.lock]);
-  if (Lv.gaps.length) r.push([mini(`<line x1="10" y1="50" x2="36" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/><line x1="64" y1="50" x2="90" y2="50" stroke="#2f4541" stroke-width="16" stroke-linecap="round"/>`), TEXT.rules.break]);
+  if ((Lv.locks || []).length) r.push([mini(`<line x1="50" y1="8" x2="50" y2="92" stroke="#46655f" stroke-width="16" stroke-linecap="round"/><line x1="50" y1="8" x2="50" y2="44" stroke="#4cd07a" stroke-opacity=".45" stroke-width="16" stroke-linecap="round"/><circle cx="50" cy="26" r="9" fill="#0e1716"/><circle cx="50" cy="26" r="6" fill="#f4f1e4"/><rect x="39" y="56" width="22" height="34" rx="4" fill="#3a4b47" stroke="#0e1716" stroke-width="2"/><circle cx="50" cy="71.5" r="7" fill="#f4f1e4"/><circle cx="50" cy="70" r="2.1" fill="#0e1716"/><rect x="48.8" y="70.8" width="2.4" height="5.6" fill="#0e1716"/>`), TEXT.rules.lock]);
+  if (Lv.gaps.length) r.push([mini(`<line x1="10" y1="50" x2="30" y2="50" stroke="#46655f" stroke-width="16" stroke-linecap="round"/><line x1="70" y1="50" x2="90" y2="50" stroke="#46655f" stroke-width="16" stroke-linecap="round"/>`), TEXT.rules.break]);
   return r.map(([g, t]) => `<div class="rule">${g}<span>${t}</span></div>`).join('');
 }
 
