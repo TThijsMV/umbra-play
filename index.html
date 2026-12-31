@@ -1577,9 +1577,11 @@ function setMode(m, boot) {
   const m2 = inMode(), here = lastIn[curMode];
   load(here !== undefined ? here : curMode === 'story' ? storyFirst() : (m2.find(i => !solved.has(LEVELS[i].key)) ?? m2[0]));
 }
-$('mode-story').addEventListener('click', () => setMode('story'));
-$('mode-challenges').addEventListener('click', () => setMode('challenges'));
-$('mode-create').addEventListener('click', () => setMode('create'));
+// A mode button also closes the achievements page, even for the mode already shown (31 Dec 2026, user report)
+const modeClick = m => () => { if (!$('achpage').hidden) achOpen(false); setMode(m); };
+$('mode-story').addEventListener('click', modeClick('story'));
+$('mode-challenges').addEventListener('click', modeClick('challenges'));
+$('mode-create').addEventListener('click', modeClick('create'));
 if (!SHOW_CREATE) $('mode-create').hidden = true;
 $('reset-ask').onclick = () => { $('reset-ask').hidden = true; $('reset-confirm').hidden = false; $('reset-no').focus(); };
 $('reset-no').onclick = () => { $('reset-confirm').hidden = true; $('reset-ask').hidden = false; $('reset-ask').focus(); };
