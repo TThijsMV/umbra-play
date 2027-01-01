@@ -1587,9 +1587,11 @@ const storyNav = () => curMode === 'story' && MODE === 'game' && typeof storySte
 // Tip after three Next presses in a row (1 Jan 2027, user request): a player who keeps pressing the Next button right
 // after solving is told once about the shortcut for their device (swipe left on touch, Enter with a mouse). Never shown if
 // they already use Enter or swipe, and held back while another note, card, film, the trophy page or the menu is showing.
-let nextVia = null, nextRun = 0, nextPtr = 'mouse';
+let nextVia = null, nextRun = 0, nextPtr = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
 let tipsSeen = loadSaved('tips', {}, v => v && typeof v === 'object' && !Array.isArray(v));
-$('next').addEventListener('pointerdown', e => { nextPtr = e.pointerType || 'mouse'; }, true);
+// The last pointer used anywhere on the page, not only on Next: another button can pass its press on to Next (the
+// floating Next on phones did, and the tip then said Enter on a phone; fixed 1 Jan 2027).
+document.addEventListener('pointerdown', e => { if (e.pointerType) nextPtr = e.pointerType; }, true);
 function tipBusy() {
   const intro = document.getElementById('intro'), drawer = document.getElementById('drawer');
   return (intro && !intro.hidden) || $('sectioncard').open || !$('unlock').hidden || document.body.classList.contains('achmode') || (drawer && drawer.classList.contains('open'));
