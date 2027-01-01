@@ -1379,6 +1379,11 @@ if (ACH_ALL) $('areset-ask').hidden = true;
 /* When a solve lights a chapter and so opens the next one: a chapter gets a note in the side panel
    (go there, or stay); a new section gets a card ("Go" loads its first panel, whose intro film then plays). */
 function storyOpenSet() { return typeof STORY !== 'undefined' && curMode === 'story' && MODE === 'game' && !DEBUG ? new Set(STORY.filter(chapterOpen)) : null; }
+// "Chapter <b>name</b> is open." with the chapter name in bold (1 Jan 2027, user request); built from text nodes
+function openLine(name, extra = '') {
+  const b = document.createElement('b'); b.textContent = name;
+  $('ul-open').replaceChildren('Chapter ', b, ' is open.' + extra);
+}
 function announceUnlock(before) {
   if (!before) return;
   const cur = LEVELS[idx], fresh = STORY.filter(si => chapterOpen(si) && !before.has(si));
@@ -1399,7 +1404,7 @@ function announceUnlock(before) {
   }
   if (here.tag) {     // an introduction finished: congratulate; Next goes on into its chapter anyway, so one button
     $('ul-lit').textContent = `Well done! You finished the ${here.name} introduction.`;
-    $('ul-open').textContent = `Chapter ${s.name} is open.` + (HIDE_CHALLENGES && cur.si === LEVELS.find(L => L.group === 'learn').si ? ' Challenges are open too, at the top of the page.' : '');
+    openLine(s.name, HIDE_CHALLENGES && cur.si === LEVELS.find(L => L.group === 'learn').si ? ' Challenges are open too, at the top of the page.' : '');
     $('ul-go').textContent = `Continue to ${s.name}`; $('ul-stay').hidden = true;
     $('ul-go').onclick = () => load(first);
     $('unlock').hidden = false;
@@ -1407,7 +1412,7 @@ function announceUnlock(before) {
   }
   $('ul-stay').hidden = false;
   $('ul-lit').textContent = `${stay} is lit.`;
-  $('ul-open').textContent = `Chapter ${s.tag ? chapName(s) : s.name} is open.`;
+  openLine(s.tag ? chapName(s) : s.name);
   $('ul-go').textContent = `Go to ${s.tag ? chapName(s) : s.name}`; $('ul-stay').textContent = `Stay in ${stay}`;
   $('ul-go').onclick = () => load(first);
   $('ul-stay').onclick = () => { $('unlock').hidden = true; focusBoard(); };
