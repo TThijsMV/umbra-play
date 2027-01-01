@@ -198,7 +198,7 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
 .ulbtns{display:flex;flex-wrap:wrap;gap:8px}.ulbtns button{min-height:40px}
 #sectioncard{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:24px 26px;max-width:420px;width:calc(100% - 40px)}
 #sectioncard::backdrop{background:rgba(12,23,20,.55)}#sectioncard h2{margin:2px 0 8px;font-size:28px}
-#sectioncard .sckick{margin:0;color:var(--soft);font-size:14px}#sectioncard #sc-text{margin:0 0 16px;color:var(--soft);line-height:1.5}
+#sectioncard .sckick{margin:0;color:var(--soft);font-size:14px}#sectioncard p b{color:var(--ink);font-weight:600}#sectioncard button{font-weight:400}#sectioncard button b{font-weight:700}#sectioncard #sc-text{margin:0 0 16px;color:var(--soft);line-height:1.5}
 .note{color:var(--soft);font-size:14px;margin-top:18px}
 .bad{animation:blink .45s ease 3}
 .bad .plaque,.bad .ring{stroke:var(--coral)!important;stroke-width:6!important;stroke-dasharray:none!important}
@@ -1387,7 +1387,8 @@ function openLine(name, extra = '') {
   $('ul-open').replaceChildren('Chapter ', b, ' is open.' + extra);
 }
 // "Go to <b>name</b>" on the note's buttons, the chapter name in bold (1 Jan 2027, user request)
-function btnLabel(el, lead, name) { const b = document.createElement('b'); b.textContent = name; el.replaceChildren(lead, b); }
+function bold(t) { const b = document.createElement('b'); b.textContent = t; return b; }
+function btnLabel(el, lead, name) { el.replaceChildren(lead, bold(name)); }
 function announceUnlock(before) {
   if (!before) return;
   const cur = LEVELS[idx], fresh = STORY.filter(si => chapterOpen(si) && !before.has(si));
@@ -1397,10 +1398,14 @@ function announceUnlock(before) {
   if (secOf(si) !== secOf(cur.si)) {
     const sec = secOf(si), ideas = STORY.filter(x => secOf(x) === sec && POOL[x].part === s.part && POOL[x].group === 'learn').map(x => POOL[x].name.toLowerCase());   // the first part's new ideas
     const prevSec = secOf(cur.si);
-    $('sc-done').textContent = `You have lit enough of ${TEXT.sections[prevSec]} to go on`;   // not 'complete': extras and unlit chapters may remain
+    $('sc-done').replaceChildren('You have lit enough of ', bold(TEXT.sections[prevSec]), ' to go on');   // not 'complete': extras and unlit chapters may remain; names bold (1 Jan 2027)
     $('sc-title').textContent = `${TEXT.sections[sec]} is open`;
-    $('sc-text').textContent = ideas.length ? `First up: ${ideas.length > 1 ? ideas.slice(0, -1).join(', ') + ' and ' + ideas.slice(-1) : ideas[0]}.` : sec === 'finale' ? 'The last chapter of the story.' : 'Everything you have learned, mixed together.';
-    $('sc-go').textContent = `Go to ${TEXT.sections[sec]}`; $('sc-stay').textContent = `Stay in ${stay}`;
+    if (ideas.length) {   // "First up: <b>a</b>, <b>b</b> and <b>c</b>."
+      const parts = ['First up: '];
+      ideas.forEach((n, i) => { if (i) parts.push(i === ideas.length - 1 ? ' and ' : ', '); parts.push(bold(n)); });
+      parts.push('.'); $('sc-text').replaceChildren(...parts);
+    } else $('sc-text').textContent = sec === 'finale' ? 'The last chapter of the story.' : 'Everything you have learned, mixed together.';
+    btnLabel($('sc-go'), 'Go to ', TEXT.sections[sec]); btnLabel($('sc-stay'), 'Stay in ', stay);
     $('sc-go').onclick = () => { $('sectioncard').close(); load(first); };
     $('sc-stay').onclick = () => { $('sectioncard').close(); focusBoard(); };
     $('sectioncard').showModal();
