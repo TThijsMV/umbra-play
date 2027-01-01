@@ -189,6 +189,8 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
    theme Go was pale on cream and Stay looked like the main choice): Go solid dark, Stay outlined */
 .unlock button{background:transparent;color:#2a2410;border:1.5px solid #b8892e;box-shadow:none}
 .unlock button:hover{background:rgba(184,137,46,.14);color:#2a2410}
+.unlock button b{font-weight:700}
+.unlock button{font-weight:400}
 .unlock button.primary{background:#1f2a26;color:#f6ead0;border-color:#1f2a26}
 .unlock button.primary:hover{background:#2f3d38;border-color:#2f3d38;color:#f6ead0}
 .unlock button:focus-visible{outline:3px solid #b8892e;outline-offset:2px}
@@ -1384,6 +1386,8 @@ function openLine(name, extra = '') {
   const b = document.createElement('b'); b.textContent = name;
   $('ul-open').replaceChildren('Chapter ', b, ' is open.' + extra);
 }
+// "Go to <b>name</b>" on the note's buttons, the chapter name in bold (1 Jan 2027, user request)
+function btnLabel(el, lead, name) { const b = document.createElement('b'); b.textContent = name; el.replaceChildren(lead, b); }
 function announceUnlock(before) {
   if (!before) return;
   const cur = LEVELS[idx], fresh = STORY.filter(si => chapterOpen(si) && !before.has(si));
@@ -1405,7 +1409,7 @@ function announceUnlock(before) {
   if (here.tag) {     // an introduction finished: congratulate; Next goes on into its chapter anyway, so one button
     $('ul-lit').textContent = `Well done! You finished the ${here.name} introduction.`;
     openLine(s.name, HIDE_CHALLENGES && cur.si === LEVELS.find(L => L.group === 'learn').si ? ' Challenges are open too, at the top of the page.' : '');
-    $('ul-go').textContent = `Continue to ${s.name}`; $('ul-stay').hidden = true;
+    btnLabel($('ul-go'), 'Continue to ', s.name); $('ul-stay').hidden = true;
     $('ul-go').onclick = () => load(first);
     $('unlock').hidden = false;
     return;
@@ -1413,7 +1417,7 @@ function announceUnlock(before) {
   $('ul-stay').hidden = false;
   $('ul-lit').textContent = `${stay} is lit.`;
   openLine(s.tag ? chapName(s) : s.name);
-  $('ul-go').textContent = `Go to ${s.tag ? chapName(s) : s.name}`; $('ul-stay').textContent = `Stay in ${stay}`;
+  btnLabel($('ul-go'), 'Go to ', s.tag ? chapName(s) : s.name); btnLabel($('ul-stay'), 'Stay in ', stay);
   $('ul-go').onclick = () => load(first);
   $('ul-stay').onclick = () => { $('unlock').hidden = true; focusBoard(); };
   $('unlock').hidden = false;
