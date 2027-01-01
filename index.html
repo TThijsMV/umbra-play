@@ -661,7 +661,7 @@ const STORE = 'umbra-draw-the-dark:';
 // Reset progress (button at the bottom): solved panels, Create's seen list, intros seen, open folds and the
 // last mode are cleared; settings (sound, rules box, Create settings) stay. Old 'umbra-' names go too,
 // or loadSaved would bring them back.
-const PROGRESS = ['solved', 'create-seen', 'intros', 'folds', 'mode'];
+const PROGRESS = ['solved', 'create-seen', 'intros', 'folds', 'mode', 'tips'];
 function resetProgress() {
   try { for (const n of PROGRESS) { localStorage.removeItem(STORE + n); localStorage.removeItem('umbra-' + n); } } catch (e) {}
   location.replace(location.pathname + location.search);
