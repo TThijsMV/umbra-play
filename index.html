@@ -274,6 +274,8 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
     <p id="msg" aria-live="polite"></p>
     <div id="unlock" class="unlock" hidden aria-live="polite"><p><i class="lamp on" aria-hidden="true"></i><b id="ul-lit"></b> <span id="ul-open"></span></p>
       <div class="ulbtns"><button id="ul-go" class="primary"></button><button id="ul-stay"></button></div></div>
+    <div id="tipnote" class="unlock tipnote" hidden aria-live="polite"><p><b>Tip:</b> <span id="tip-text"></span></p>
+      <div class="ulbtns"><button id="tip-ok" class="primary">Got it</button></div></div>
     <div class="btns">
       <button id="undo" title="Backspace">Undo</button>
       <button id="reset" title="Esc">Clear</button>
@@ -1506,7 +1508,7 @@ svg.addEventListener('pointerup', e => {
   if (!s || e.pointerId !== s.id) return;
   const dx = e.clientX - s.x, dy = e.clientY - s.y;
   if (dx < -60 && Math.abs(dx) > 1.5 * Math.abs(dy) && performance.now() - s.t < 800) {
-    drawing = false; e.stopImmediatePropagation(); $('next').click();
+    drawing = false; e.stopImmediatePropagation(); nextVia = 'swipe'; $('next').click();
   }
 }, true);
 svg.addEventListener('pointercancel', () => { swipe = null; }, true);
@@ -1549,7 +1551,7 @@ document.addEventListener('keydown', e => {
   if (MODE !== 'game' || e.key !== 'Enter' || state !== 'win' || e.repeat) return;
   if (e.target !== svg && e.target !== document.body) return;
   if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
-  e.preventDefault(); $('next').click();
+  e.preventDefault(); nextVia = 'enter'; $('next').click();
 });
 
 function undo() { if (path.length > 1 && state !== 'win') { touch(); achClean = false; lastFail = ''; visited.delete(nk(path.pop())); update(); } }
@@ -1582,7 +1584,36 @@ const modeOf = L => (L && L.group === 'create') ? 'create' : (L && CHALLENGE_IDS
 const inMode = () => LEVELS.map((L, i) => i).filter(i => modeOf(LEVELS[i]) === curMode);
 function modeStep(d) { const m = inMode(); if (!m.length) return; const k = m.indexOf(idx); return m[((k < 0 ? 0 : k + d) + m.length) % m.length]; }
 const storyNav = () => curMode === 'story' && MODE === 'game' && typeof storyStep === 'function';
-$('next').onclick = () => { if (curMode === 'create') return createNext(); const m = inMode(); load(storyNav() ? storyStep(1) : modeStep(1)); };
+// Tip after three Next presses in a row (1 Jan 2027, user request): a player who keeps pressing the Next button right
+// after solving is told once about the shortcut for their device (swipe left on touch, Enter with a mouse). Never shown if
+// they already use Enter or swipe, and held back while another note, card, film, the trophy page or the menu is showing.
+let nextVia = null, nextRun = 0, nextPtr = 'mouse';
+let tipsSeen = loadSaved('tips', {}, v => v && typeof v === 'object' && !Array.isArray(v));
+$('next').addEventListener('pointerdown', e => { nextPtr = e.pointerType || 'mouse'; }, true);
+function tipBusy() {
+  const intro = document.getElementById('intro'), drawer = document.getElementById('drawer');
+  return (intro && !intro.hidden) || $('sectioncard').open || !$('unlock').hidden || document.body.classList.contains('achmode') || (drawer && drawer.classList.contains('open'));
+}
+function tipAfterNext(via, wasWin) {
+  if (tipsSeen.next || MODE !== 'game' || DEBUG || curMode === 'create') return;
+  if (via) { tipsSeen.next = 'known'; storeSaved('tips', tipsSeen); return; }   // already uses the shortcut
+  if (!wasWin) return;
+  if (++nextRun < 3) return;
+  setTimeout(() => {   // after the new panel, its film or section card have had their turn
+    if (tipsSeen.next || tipBusy()) return;   // try again on the next press
+    $('tip-text').textContent = nextPtr === 'touch' || nextPtr === 'pen'
+      ? 'After you solve a panel, you can also swipe left across the board to go to the next one.'
+      : 'After you solve a panel, you can also press Enter to go to the next one.';
+    $('tipnote').hidden = false; tipsSeen.next = 'shown'; storeSaved('tips', tipsSeen);
+  }, 400);
+}
+$('tip-ok').onclick = () => { $('tipnote').hidden = true; focusBoard(); };
+$('next').onclick = () => {
+  const via = nextVia, wasWin = state === 'win'; nextVia = null;
+  if (curMode === 'create') return createNext();
+  load(storyNav() ? storyStep(1) : modeStep(1));
+  tipAfterNext(via, wasWin);
+};
 $('prev').onclick = () => load(storyNav() ? storyStep(-1) : modeStep(-1));
 
 /* ---------- levels ---------- */
@@ -1974,7 +2005,7 @@ document.addEventListener('keydown', e => { if (ghost && e.key !== 'Tab' && e.ke
 function load(i) {
   stopGhost();
   achClean = true; achFails = 0; achRevealed = false; achRevealCleared = false; lastFail = '';
-  $('unlock').hidden = true;
+  $('unlock').hidden = true; $('tipnote').hidden = true;
   const place = placeOf(LEVELS[i]);
   const first = lastPlace === null;
   if (!first && place !== lastPlace) { folds = {}; storeSaved('folds', folds); }
