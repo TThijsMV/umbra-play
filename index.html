@@ -1118,26 +1118,32 @@ function rippleShadows() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!svg.animate) return;
   const [ex, ey] = P(B.end), reach = Math.hypot(B.w * C + 2 * M, B.h * C + 2 * M);
-  const old = document.getElementById('ripple'); if (old) old.remove();
+  for (const id of ['ripple', 'rippleglow']) { const o = document.getElementById(id); if (o) o.remove(); }
   const oc = document.getElementById('rippleclip'); if (oc) oc.remove();   // board size may differ per panel
   const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   ring.id = 'ripple'; ring.setAttribute('cx', ex); ring.setAttribute('cy', ey); ring.setAttribute('r', 6);
-  ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#ffd98a'); ring.setAttribute('stroke-width', 5);
+  // Clearer ring (1 Jan 2027, user request): 9 wide and fully bright, with a soft wide halo rolling along with it
+  ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#ffd98a'); ring.setAttribute('stroke-width', 9);
   ring.setAttribute('pointer-events', 'none');
+  const glow = ring.cloneNode(); glow.id = 'rippleglow'; glow.setAttribute('stroke-width', 30); glow.setAttribute('stroke', '#ffe3a8');
   if (!document.getElementById('rippleclip')) {        // keep the ring inside the board
     const cp = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath'); cp.id = 'rippleclip';
     const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
     r.setAttribute('x', M); r.setAttribute('y', M); r.setAttribute('width', B.w * C); r.setAttribute('height', B.h * C);
     cp.appendChild(r); svg.appendChild(cp);
   }
-  ring.setAttribute('clip-path', 'url(#rippleclip)');
-  $('line').before(ring);
+  ring.setAttribute('clip-path', 'url(#rippleclip)'); glow.setAttribute('clip-path', 'url(#rippleclip)');
+  $('line').before(glow, ring);
   // The ring takes about 2.3 s on the smallest boards and 3 s on 8x8 (the board is scaled to fit, so a fixed
   // speed in board units made small boards, like the introductions, flash by in about 1 s).
   const speed = reach / (1900 + 0.8 * reach);           // board units per ms
-  ring.animate([{ r: 6, opacity: .85 }, { r: reach * .55, opacity: 0, offset: .55 }, { r: reach, opacity: 0 }],
-               { duration: reach / speed, easing: 'ease-out' })   // the ring fades out by about half way
+  const dur = reach / speed;
+  ring.animate([{ r: 6, opacity: 1 }, { r: reach * .5, opacity: .85, offset: .5 }, { r: reach * .85, opacity: 0, offset: .85 }, { r: reach, opacity: 0 }],
+               { duration: dur, easing: 'ease-out' })   // bright most of the way, gone by about 85% of the way
       .onfinish = () => ring.remove();
+  glow.animate([{ r: 6, opacity: .35 }, { r: reach * .5, opacity: .25, offset: .5 }, { r: reach * .85, opacity: 0, offset: .85 }, { r: reach, opacity: 0 }],
+               { duration: dur, easing: 'ease-out' })
+      .onfinish = () => glow.remove();
   for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
     const el = $('c' + x + '_' + y);
     if (!el || el.getAttribute('fill') !== DARK) continue;
