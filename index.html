@@ -75,6 +75,9 @@ body.create .setsband,body.create #prev{display:none}
 .achgrp h3{margin:22px 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--soft)}
 .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .ach{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ach.new{border-color:#d9a94a;animation:achnew 2.2s ease-in-out 4;box-shadow:0 0 0 2px rgba(242,195,92,.55),0 0 24px 2px rgba(242,195,92,.35)}
+@keyframes achnew{0%,100%{box-shadow:0 0 0 2px rgba(242,195,92,.55),0 0 24px 2px rgba(242,195,92,.35)}50%{box-shadow:0 0 0 1px rgba(242,195,92,.25),0 0 8px 0 rgba(242,195,92,.12)}}
+@media(prefers-reduced-motion:reduce){.ach.new{animation:none}}
 .ach b{display:block;font-weight:600}.ach span{display:block;color:var(--soft);font-size:14px;line-height:1.35}
 .achbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px;max-width:160px}.achbar i{display:block;height:100%;background:#b8892e}
 body.achmode main.band,body.achmode .setsband,body.achmode #createbar,body.achmode #challengespage,body.achmode #createpage{display:none!important}
@@ -1254,6 +1257,12 @@ let ACH_ON = MODE === 'game';
 const ACH_ALL = MODE === 'game' && DEBUG;   // debug build: every achievement shown as earned, nothing saved (user request, 21 Dec 2026)
 let achGot = ACH_ALL ? null : loadSaved('ach', null, v => v && typeof v === 'object' && !Array.isArray(v));
 const achFirstRun = achGot === null; if (!achGot) achGot = {};
+// New since last look (1 Jan 2027, user request): the trophy count shows only achievements earned after the page was last
+// opened; opening it marks them seen and they glow there for that visit. A saved game that already had achievements counts
+// them as seen; a first start's quietly given ones count as new.
+let achSeen = ACH_ALL ? Infinity : loadSaved('achseen', null, v => typeof v === 'number');
+if (achSeen === null) { achSeen = achFirstRun ? 0 : Date.now(); storeSaved('achseen', achSeen); }
+let achNewIds = new Set();   // the ones that were new when the page was opened
 let achStat = loadSaved('achstat', { streak: 0, peek: [], flags: {} }, v => v && typeof v === 'object');
 achStat.peek = achStat.peek || []; achStat.flags = achStat.flags || {};
 let lastFail = '';   // the last wrong line, so checking it again stays quiet
@@ -1348,16 +1357,18 @@ function achOnSolve(L) {
 function achOnFail() { if (!ACH_ON) return; achStat.streak = 0; achFails++; achSave(); }
 function achPeek(L) { if (!ACH_ON || !L) return; const k = chapKey(L); if (!achStat.peek.includes(k)) { achStat.peek.push(k); achSave(); } }
 function achFlag(f) { if (!ACH_ON) return; achStat.flags[f] = true; achSave(); achCheck(); }
-function achReset() { achGot = {}; achStat = { streak: 0, peek: [], flags: {} }; achSave(); achRender(); }
+function achReset() { achSeen = Date.now(); storeSaved('achseen', achSeen); achNewIds = new Set(); achGot = {}; achStat = { streak: 0, peek: [], flags: {} }; achSave(); achRender(); }
 function achRender() {
   if (!ACH_ON) return;
   const list = achList(), got = list.filter(a => achGot[a.id]);
-  $('achcount').textContent = got.length || '';
+  const fresh = got.filter(a => achGot[a.id] > achSeen).length;
+  $('achcount').textContent = fresh || '';
+  $('achbtn').setAttribute('aria-label', fresh ? `Achievements, ${fresh} new` : 'Achievements');
   const card = a => {
     const on = !!achGot[a.id];
     if (!on && a.hidden) return `<div class="ach off"><div class="medal">${svgIcon('hidden')}</div><div><b>Hidden</b><span>Keep playing</span></div></div>`;
     const pr = !on && a.progress ? a.progress() : null;
-    return `<div class="ach${on ? '' : ' off'}"><div class="medal">${svgIcon(a.icon)}</div><div><b>${a.name}</b><span>${a.desc}</span>` +
+    return `<div class="ach${on ? (achNewIds.has(a.id) ? ' new' : '') : ' off'}"><div class="medal">${svgIcon(a.icon)}</div><div><b>${a.name}</b><span>${a.desc}</span>` +
       (pr ? `<span>${pr[0]} of ${pr[1]}</span><div class="achbar"><i style="width:${Math.round(100 * pr[0] / (pr[1] || 1))}%"></i></div>` : '') + `</div></div>`;
   };
   const groups = [...new Set(list.map(a => a.group))];
@@ -1369,7 +1380,10 @@ function achRender() {
 function achOpen(on) {
   document.body.classList.toggle('achmode', on);
   $('achpage').hidden = !on; $('achbtn').setAttribute('aria-pressed', String(on));
-  if (on) { achRender(); window.scrollTo({ top: 0 }); $('ach-back').focus(); } else focusBoard();
+  if (on) {
+    if (!ACH_ALL) { achNewIds = new Set(achList().filter(a => achGot[a.id] > achSeen).map(a => a.id)); achSeen = Date.now(); storeSaved('achseen', achSeen); }
+    achRender(); window.scrollTo({ top: 0 }); $('ach-back').focus();
+  } else { achNewIds = new Set(); focusBoard(); }
 }
 $('achbtn').onclick = () => achOpen($('achpage').hidden);
 $('ach-back').onclick = () => achOpen(false);
