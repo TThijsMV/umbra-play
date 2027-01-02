@@ -1651,6 +1651,7 @@ function check() {
     svg.classList.add('win-pulse'); panelGlow('w');
     
     const openBefore = storyOpenSet();
+    if (MODE === 'game' && !DEBUG) { tipsSeen.solves = (tipsSeen.solves || 0) + 1; storeSaved('tips', tipsSeen); }   // own solves, for the arrow tip
     solved.add(LEVELS[idx].key); save(); showModes(); if (Object.keys(pencilMarks()).length) { pencilStore({}); drawPencil(); }
     setMsg(idx !== inMode().slice(-1)[0] ? 'Solved. The light falls exactly where it should.' : 'Solved, and that was the last panel. Well played.', 'win');
     requestAnimationFrame(rippleShadows);
@@ -1723,6 +1724,7 @@ function boardKey(e) {
   if (dirs[e.key]) {
     e.preventDefault();
     if (state === 'win') return;
+    if (MODE === 'game' && !tipsSeen.arrows) { tipsSeen.arrows = 'known'; storeSaved('tips', tipsSeen); }   // uses the arrows: no arrow tip
     if (!path.length) begin(); else touch();
     const h = path[path.length - 1], d = dirs[e.key], n = [h[0] + d[0], h[1] + d[1]];
     if (options().some(o => same(o, n))) step(n);
@@ -1842,6 +1844,16 @@ function tipAfterNext(via, wasWin) {
       : 'After you solve a panel, you can also press Enter to go to the next one.';
     $('tipnote').hidden = false; tipsSeen.next = 'shown'; storeSaved('tips', tipsSeen);
   }, 400);
+}
+// Tip: the arrow keys (2 Jan 2027, user request). Desktop only (a mouse with a fine pointer), once, when a panel
+// loads after the player has solved 4 panels themselves without ever drawing with the arrow keys. Held back like the
+// Next tip while another note, card, film, the trophy page or the menu is showing, and tried again on the next panel.
+function tipArrows() {
+  if (tipsSeen.arrows || MODE !== 'game' || DEBUG || curMode === 'create' || (tipsSeen.solves || 0) < 4) return;
+  if (nextPtr !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (tipBusy() || !$('tipnote').hidden || state === 'win' || path.length) return;
+  $('tip-text').textContent = 'You can also draw the line with the arrow keys: each press moves it one step from the circle, and Backspace takes a step back.';
+  $('tipnote').hidden = false; tipsSeen.arrows = 'shown'; storeSaved('tips', tipsSeen);
 }
 $('tip-ok').onclick = () => { $('tipnote').hidden = true; focusBoard(); };
 $('next').onclick = () => {
@@ -2281,6 +2293,7 @@ function load(i) {
     setMsg('Debug: the answer is drawn. Clear to play it yourself.');
   }
   if (Lv.group !== 'create' && location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
+  if (MODE === 'game') setTimeout(tipArrows, 450);   // after the Next tip, film or section card have had their turn
   if (MODE === 'game' && Lv.group !== 'create') { lastSeen[modeOf(Lv)] = { key: Lv.key, at: i + 1 }; storeSaved('last', lastSeen); }
   if (MODE === 'game' && !DEBUG && i === LEVELS.findIndex(L => L.group === 'learn') && !solved.has(Lv.key)) startGhost();
   // First Light's film waits for its first regular chapter (Eyes), after the Eyes introduction (26 Dec 2026)
