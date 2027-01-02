@@ -1873,21 +1873,26 @@ function tipArrows() {
 // note, with its own title). If another note, the section card, a film, the trophy page or the menu is in the way, both
 // wait for the next panel. The debug build always shows it. Reset progress hides it again (solved panels and tips go).
 const pencilUnlocked = () => DEBUG || LEVELS.some(L => POOL[L.si] && POOL[L.si].sec === 'puzzles' && !POOL[L.si].tag && solved.has(L.key));
+// Debug build, for testing (2 Jan 2027, user request): on Shadow pools 1 the Pencil button is hidden every time the panel
+// loads, and solving it reveals the button with its glow and note again, whatever was seen before (nothing is saved).
+const dbgPencilPanel = () => { const L = DEBUG && LEVELS[idx], s = L && POOL[L.si]; return !!(s && s.sec === 'puzzles' && !s.tag && s.name === 'Shadow pools' && L.li === 0); };
 function pencilSync() {   // on every panel: show it quietly when it was unlocked and introduced before; end the first glow
   const pen = document.getElementById('pencilbtn'); if (!pen) return;
   pen.classList.remove('newglow');
+  if (dbgPencilPanel()) { pen.hidden = true; if (pencilOn) setPencil(false); return; }
   if (pen.hidden && (DEBUG || (tipsSeen.pencil && pencilUnlocked()))) pen.hidden = false;
 }
 function pencilReveal() {
   const pen = document.getElementById('pencilbtn');
-  if (!pen || !pen.hidden || tipsSeen.pencil || MODE !== 'game' || DEBUG || curMode === 'create' || !pencilUnlocked()) return;
+  const dbg = dbgPencilPanel() && state === 'win';
+  if (!pen || !pen.hidden || (!dbg && (tipsSeen.pencil || MODE !== 'game' || DEBUG || curMode === 'create' || !pencilUnlocked()))) return;
   if (tipBusy() || !$('tipnote').hidden) return;   // try again on the next panel or solve
   pen.hidden = false; pen.classList.add('newglow');
   const touch = nextPtr === 'touch' || nextPtr === 'pen';
   $('tip-lead').textContent = 'New Button: Pencil Mode.';   // wording by the user (2 Jan 2027)
   $('tip-text').textContent = 'Use it to make notes on the grooves while you think before drawing. ' +
     (touch ? 'Press the button again to turn the mode off.' : 'Use P or press the button again to turn the mode off.');
-  $('tipnote').hidden = false; tipsSeen.pencil = 'shown'; storeSaved('tips', tipsSeen);
+  $('tipnote').hidden = false; if (!dbg) { tipsSeen.pencil = 'shown'; storeSaved('tips', tipsSeen); }
 }
 // Enter closes the tip note (2 Jan 2027, user request), before any other use of Enter (such as Next after a solve)
 window.addEventListener('keydown', e => {
