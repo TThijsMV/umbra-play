@@ -1884,9 +1884,9 @@ function pencilReveal() {
   if (tipBusy() || !$('tipnote').hidden) return;   // try again on the next panel or solve
   pen.hidden = false; pen.classList.add('newglow');
   const touch = nextPtr === 'touch' || nextPtr === 'pen';
-  $('tip-lead').textContent = 'New: Pencil.';
-  $('tip-text').textContent = `Turn it on to make notes on the grooves while you think: ${touch ? 'tap' : 'click'} a groove once for a dashed line, again for a cross (no line here), and a third time to clear it. ` +
-    `Pencil marks are not your line: turn Pencil off to draw. Clear pencil removes all marks, and they go by themselves when you solve the panel.${touch ? '' : ' P turns Pencil on and off.'}`;
+  $('tip-lead').textContent = 'New Button: Pencil Mode.';   // wording by the user (2 Jan 2027)
+  $('tip-text').textContent = 'Use it to make notes on the grooves while you think before drawing. ' +
+    (touch ? 'Press the button again to turn the mode off.' : 'Use P or press the button again to turn the mode off.');
   $('tipnote').hidden = false; tipsSeen.pencil = 'shown'; storeSaved('tips', tipsSeen);
 }
 // Enter closes the tip note (2 Jan 2027, user request), before any other use of Enter (such as Next after a solve)
