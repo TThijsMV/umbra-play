@@ -127,6 +127,8 @@ html[data-input=pointer] #board:focus-visible,html[data-input=keys] #board:focus
 .pips i.on{background:var(--ink)}
 .calc{margin:-6px 0 14px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:13px;line-height:1.55;color:var(--soft)}
 .calc b{color:var(--ink);font-weight:600}
+.fstage>.calc{grid-column:3;grid-row:5;margin:0}
+@media(max-width:860px){.fstage>.calc{grid-column:1/-1;grid-row:6}}
 #msg{min-height:52px;font-size:17px;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--card)}
 #msg.win{background:var(--ink);color:var(--bg);font-weight:500}
 #msg.fail{box-shadow:inset 4px 0 0 var(--coral)}
@@ -1116,7 +1118,7 @@ function drawBoard() {
 
 /* ---- Focus layout (31 Dec 2026, branch focus-layout): rearranges the page's own parts, so every handler keeps
    working. Game page only (not the editor, not debug). ---- */
-const FOCUS = MODE === 'game' && !DEBUG;
+const FOCUS = MODE === 'game';   // the debug build too since 2 Jan 2027 (user report: it looked out of date)
 let placeFloat = () => {};   // the floating Next on phones (set by initFocus)
 function initFocus() {
   if (!FOCUS) return;
@@ -2305,7 +2307,7 @@ function load(i) {
 // Debug: the panel's difficulty, worked out as in umbra/core.py (difficulty_of; bands 10, 28, 55, 95).
 function showCalc(Lv) {
   let el = document.getElementById('calc');
-  if (!el) { el = document.createElement('div'); el.id = 'calc'; el.className = 'calc'; $('pips').after(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'calc'; el.className = 'calc'; if (FOCUS) $('rules').after(el); else $('pips').after(el); }   // focus layout: under the rules card
   const objs = Lv.objects || [], obN = objs.length;
   const pts = (Lv.effort || 0) + (Lv.walls || 0) + 3 * (Lv.mix || 0) + 3 * obN + 6 * (Lv.relay || 0) + (Lv.route || 0);
   const names = objs.map(o => o === 'one-way lamps' ? 'directional lamps' : o).join(', ');
