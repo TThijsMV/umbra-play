@@ -62,6 +62,7 @@ header p{margin:0;color:var(--soft);font-size:17px;flex:1 1 280px;max-width:520p
 body.create .setsband,body.create #prev{display:none}
 .resetband .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--soft);padding-bottom:28px}
 .resetlink{border:0;background:none;padding:4px 0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.version{color:var(--soft);opacity:.6;font-size:12px;letter-spacing:.04em;margin:6px 0 0}
 .resetlink:hover{color:var(--ink)}
 #reset-confirm button,#areset-confirm button{min-height:38px;margin-left:6px}
 #reset-confirm .danger,#areset-confirm .danger{background:#b3412e;border-color:#b3412e;color:#fff}
@@ -389,6 +390,7 @@ body.focus .fstage #unlock,body.focus .fstage #tipnote{grid-column:3;grid-row:2;
   <span id="areset-confirm" hidden>Clear every achievement? Solved panels stay; achievements are earned again as you play on. This can't be undone.
     <button type="button" id="areset-yes" class="danger">Yes, reset achievements</button> <button type="button" id="areset-no">Cancel</button></span>
   </div>
+  <p class="version">Version 1.0.5</p>   <!-- the build fills in VERSION (2 Jan 2027, user request) -->
 </div></footer>
 
 <dialog id="sectioncard" aria-labelledby="sc-title"><p class="sckick" id="sc-done"></p><h2 id="sc-title"></h2><p id="sc-text"></p>
@@ -1177,7 +1179,7 @@ function initFocus() {
   const close = el('button', { class: 'roundbtn infobtn', 'aria-label': 'Close', title: 'Close (Esc)' }, svgI('<path d="M6 6l12 12M18 6 6 18"/>'));
   dh.append(close);
   const foot = el('div', { class: 'dfoot' });
-  foot.append(document.querySelector('.setsband .note'), $('achsum'), document.querySelector('#resetband .resets'));
+  foot.append(document.querySelector('.setsband .note'), $('achsum'), document.querySelector('#resetband .resets'), document.querySelector('#resetband .version'));
   drawer.append(dh, $('sets'), foot);
   document.body.append(scrim, drawer);
   let lastFocus = null;
