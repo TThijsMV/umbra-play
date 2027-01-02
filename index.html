@@ -664,7 +664,12 @@ const STORE = 'umbra-draw-the-dark:';
 // Reset progress (button at the bottom): solved panels, Create's seen list, intros seen, open folds and the
 // last mode are cleared; settings (sound, rules box, Create settings) stay. Old 'umbra-' names go too,
 // or loadSaved would bring them back.
-const PROGRESS = ['solved', 'create-seen', 'intros', 'folds', 'mode', 'tips'];
+const PROGRESS = ['solved', 'create-seen', 'intros', 'folds', 'mode', 'tips', 'last'];
+// The last panel played in each mode, by its progress key (2 Jan 2027, user report: the game did not always return to it).
+// Before, only the address (#lN) remembered the panel, so a fresh start (bookmark, installed app, itch.io, a new tab)
+// went to the first unsolved panel; and N is a position in the list, which moves when panels are added.
+// { story: { key, at }, challenges: { key, at } }; `at` is the N written into the address at the time.
+let lastSeen = loadSaved('last', {}, v => v && typeof v === 'object' && !Array.isArray(v));
 function resetProgress() {
   try { for (const n of PROGRESS) { localStorage.removeItem(STORE + n); localStorage.removeItem('umbra-' + n); } } catch (e) {}
   location.replace(location.pathname + location.search);
@@ -1669,7 +1674,7 @@ const challengesOpen = () => !HIDE_CHALLENGES || MODE !== 'game' || DEBUG || LEV
 const showModes = () => { document.querySelector('.modes').hidden = !challengesOpen(); };
 const lastIn = {};
 function setMode(m, boot) {
-  if (curMode !== m && LEVELS[idx]) lastIn[curMode] = idx;
+  if (!boot && curMode !== m && LEVELS[idx]) lastIn[curMode] = idx;   // not at start-up: no panel is shown yet
   curMode = m === 'challenges' && challengesOpen() ? 'challenges' : m === 'create' && SHOW_CREATE ? 'create' : 'story';
   showModes();
   const chal = curMode === 'challenges', create = curMode === 'create';
@@ -1685,7 +1690,7 @@ function setMode(m, boot) {
   if (!create) storeSaved('mode', curMode);           // Create is never restored on start: it needs the bank first
   if (boot || empty) { if (!boot) renderSets(); return; }
   if (create) return enterCreate();
-  const m2 = inMode(), here = lastIn[curMode];
+  const m2 = inMode(), here = lastIn[curMode] ?? savedPanel(curMode);
   load(here !== undefined ? here : curMode === 'story' ? storyFirst() : (m2.find(i => !solved.has(LEVELS[i].key)) ?? m2[0]));
 }
 // A mode button also closes the achievements page, even for the mode already shown (31 Dec 2026, user report)
@@ -1736,6 +1741,13 @@ function storyStep(d) {
   for (let j = k + d; j >= 0 && j < m.length; j += d) if (ok(m[j])) return m[j];
   if (d > 0) { const u = m.find(i => LEVELS[i].si === cur.si && !isExtra(LEVELS[i]) && !solved.has(LEVELS[i].key) && i !== idx); if (u !== undefined) return u; }
   return idx;
+}
+// The saved last panel of mode m, if it still exists and is open (else undefined)
+function savedPanel(m) {
+  const s = lastSeen[m]; if (!s || typeof s.key !== 'string') return;
+  const i = LEVELS.findIndex(L => L.key === s.key);
+  if (i < 0 || modeOf(LEVELS[i]) !== m || !chapterOpen(LEVELS[i].si) || (m === 'challenges' && !challengesOpen())) return;
+  return i;
 }
 const storyFirst = () => { const m = inMode(); return m.find(i => chapterOpen(LEVELS[i].si) && !isExtra(LEVELS[i]) && !solved.has(LEVELS[i].key)) ?? m[0]; };
 // The chapter's lamp after the chapter line above the panel ("Part 2 · Relay crystals · 1 of 30 ○"), 22 Dec 2026
@@ -2043,6 +2055,7 @@ function load(i) {
     setMsg('Debug: the answer is drawn. Clear to play it yourself.');
   }
   if (Lv.group !== 'create' && location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
+  if (MODE === 'game' && Lv.group !== 'create') { lastSeen[modeOf(Lv)] = { key: Lv.key, at: i + 1 }; storeSaved('last', lastSeen); }
   if (MODE === 'game' && !DEBUG && i === LEVELS.findIndex(L => L.group === 'learn') && !solved.has(Lv.key)) startGhost();
   // First Light's film waits for its first regular chapter (Eyes), after the Eyes introduction (26 Dec 2026)
   if (!(Lv.sec === 'learn' && POOL[Lv.si].group === 'learn')) maybeIntro(Lv.sec);
@@ -2068,7 +2081,12 @@ let editing = false, playtest = false;
 const fromHash = () => { const m = /^#l(\d+)$/.exec(location.hash), i = m ? Math.min(LEVELS.length, Math.max(1, +m[1])) - 1 : 0; return modeOf(LEVELS[i]) === 'challenges' && !challengesOpen() ? storyFirst() : i; };
 window.addEventListener('hashchange', () => { if (MODE !== 'game') return; const i = fromHash(); if (i !== idx) load(i); });
 let first = fromHash();
-if (MODE === 'game' && !location.hash) { const m = inMode(); const u = curMode === 'story' ? storyFirst() : m.find(i => !solved.has(LEVELS[i].key)); first = u ?? m[0] ?? 0; }
+// An address written by this game for a saved panel opens that panel, even if panels have moved since (2 Jan 2027)
+if (MODE === 'game' && location.hash) for (const m of ['story', 'challenges']) {
+  const s = lastSeen[m]; if (s && location.hash === '#l' + s.at) { const i = savedPanel(m); if (i !== undefined) first = i; }
+}
+if (MODE === 'game' && !location.hash && savedPanel(curMode) !== undefined) first = savedPanel(curMode);
+else if (MODE === 'game' && !location.hash) { const m = inMode(); const u = curMode === 'story' ? storyFirst() : m.find(i => !solved.has(LEVELS[i].key)); first = u ?? m[0] ?? 0; }
 if (MODE === 'game' && location.hash && LEVELS[first] && modeOf(LEVELS[first]) !== curMode) setMode(modeOf(LEVELS[first]), true);
  load(first);
 if (ACH_ON) { if (achFirstRun || ACH_ALL) achCheck(true); else achRender(); }   // first start with achievements: give earned ones quietly

@@ -3,7 +3,7 @@
 // The page is fetched from the network first (so an update shows at once when online) and from the cache
 // when offline; everything else comes from the cache first. Intro films answer range requests from the
 // cache, which Safari needs to play a video.
-const CACHE = "umbra-1.0.4-98e815ce0e7b";
+const CACHE = "umbra-1.0.4-85b77b52c1c3";
 const FILES = ["./", "OFL.txt", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "intro/section-0.mp4", "intro/section-1.mp4", "intro/section-2.mp4", "intro/section-3.mp4", "manifest.webmanifest", "preview.png"];
 
 self.addEventListener('install', e => {
