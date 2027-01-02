@@ -98,6 +98,10 @@ body.editor-page .soundbtn{display:none}
 body.challenges main.band,body.challenges .setsband{display:none}
 body.editor-page .modes{display:none}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(18px,3vw,40px);align-items:start}
+/* Rules on this panel: under the board on desktop, in two columns when there is room (2 Jan 2027, user request) */
+.stage>.panel{grid-column:1;grid-row:1}.stage>.side{grid-column:2;grid-row:1/span 2}
+.stage>#rules{grid-column:1;grid-row:2;margin-top:calc(-1 * clamp(18px,3vw,40px) + 18px)}
+.stage>#rules>#rulelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:28px}
 .panel{background:radial-gradient(120% 90% at 30% 10%,#1a2826 0%,var(--stone) 55%,#0a1110 100%);
   border-radius:26px;padding:clamp(10px,2vw,22px);--pshadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(0,0,0,.6),0 0 0 1px #1d2b28;box-shadow:var(--pshadow)}
 /* Finish glow, option C (31 Dec 2026, user's pick): light from inside the panel edge, gold on a solve (swells, then
@@ -218,7 +222,8 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
   #setname{order:-3}.side h2#title{order:-2;margin:2px 0 4px}#pips{order:-1;margin-bottom:12px}
   .panel{order:0;width:100%}
   .side>*:not(#setname):not(#title):not(#pips){order:1}
-  .side>#msg,.side>.unlock,.side>.btns{margin-top:14px}}
+  .side>#msg,.side>.unlock,.side>.btns{margin-top:14px}
+  .stage>#rules{order:2;margin-top:14px}}
 @media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.side h2{font-size:26px}}
 /* Section intros: rendered charcoal videos (intro/section-N.mp4, made by tools/intro_render/render.py) */
 #intro{position:fixed;inset:0;z-index:50;background:#16140f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:1;transition:opacity .45s;cursor:pointer}
@@ -286,9 +291,10 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
       <button id="prev">Previous</button>
       <button id="next" class="primary">Next</button>
     </div>
-    <details id="rules" open><summary>Rules on this panel</summary><div id="rulelist"></div></details>
 
   </aside>
+  <!-- below the board on desktop, after the buttons on phones (2 Jan 2027, user request) -->
+  <details id="rules" open><summary>Rules on this panel</summary><div id="rulelist"></div></details>
 </div></main>
 
 <section class="band setsband" style="padding-top:0"><div class="wrap">
