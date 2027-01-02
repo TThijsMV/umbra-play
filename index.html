@@ -225,6 +225,73 @@ summary{cursor:pointer;font-weight:500;min-height:32px}
   .side>#msg,.side>.unlock,.side>.btns{margin-top:14px}
   .stage>#rules{order:2;margin-top:14px}}
 @media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.side h2{font-size:26px}}
+/* ===== Focus layout (31 Dec 2026, branch focus-layout, user's design C): the board in the middle, chapter and title
+   above it, Previous and Next beside it, Undo, Clear and Show answer under it; the rules as a card beside the board (closed, only its title row shows);
+   the chapter list, the note and the resets in a menu drawer; the unlock note floats above the board. Game page only. */
+body.focus header p,body.focus .side,body.focus .setsband,body.focus .resetband{display:none}
+body.focus header .wrap{align-items:center}
+#nextfloat{position:fixed;top:50%;right:10px;width:58px;height:58px;background:#ffd98a;color:#1f2a26;border:0;box-shadow:0 10px 26px -8px rgba(0,0,0,.65),0 0 0 3px rgba(16,26,24,.35);z-index:30;opacity:0;pointer-events:none;transform:translate(14px,-50%);transition:opacity .3s,transform .3s}
+#nextfloat svg{width:28px;height:28px}
+#nextfloat.show{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+@media (prefers-reduced-motion:reduce){#nextfloat{transition:none}}
+body.focus #menubtn{order:-1}
+.fhead{text-align:center;margin:0 0 14px}
+body.focus #setname{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.ftitle{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:2px}
+body.focus #title{font-size:34px;line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+body.focus #pips{margin:0}body.focus .pipword{display:none}
+.roundbtn{min-height:0;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.infobtn{width:34px;height:34px;color:var(--soft)}.infobtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fstage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,780px) auto minmax(0,1fr);column-gap:18px;row-gap:14px;align-items:center;position:relative}
+.fstage .fhead{grid-column:3;grid-row:1;margin:0}
+.fstage .panel{grid-column:3;grid-row:2}
+.fstage #prev{grid-column:2;grid-row:2}.fstage #next{grid-column:4;grid-row:2}
+body.focus #setname,body.focus #title,body.focus #pips{order:0}
+.fstage .nav{width:54px;height:54px}
+.fstage .factions{grid-column:3;grid-row:3;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+/* the rules card sits under the buttons, as wide as the board, rules in two columns (2 Jan 2027, user request; it was beside the board) */
+body.focus #rules{grid-column:3;grid-row:4;justify-self:stretch;align-self:start;box-sizing:border-box;
+  position:static;width:auto;max-width:none;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0}
+body.focus #rules:not([open]){background:transparent;border-color:transparent;padding:6px 2px}   /* closed: only its title row, which opens it again (the (i) button was dropped, 1 Jan 2027) */
+body.focus #rules>#rulelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:28px}
+body.focus #board{max-height:max(300px,calc(100vh - 385px))}   /* leaves room for the buttons under the board */
+.factions button{display:inline-flex;align-items:center;gap:8px}
+.factions button{white-space:nowrap}
+.factions button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pencilbtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E")}
+#board .pline{stroke:#d8cfb2;stroke-width:7;stroke-dasharray:11 9;stroke-linecap:round}
+#board .pcross line{stroke:#d8cfb2;stroke-width:5.5;stroke-linecap:round}   /* pencil colour, not coral: coral belongs to rival clues */
+body.pencilmode #board{cursor:crosshair}
+.factions button::before{content:'';width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#undo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14l-4-4 4-4'/%3E%3Cpath d='M5 10h11a4 4 0 1 1 0 8h-1'/%3E%3C/svg%3E")}#reset{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 20H8.5l-4.2-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4L11.5 20'/%3E%3Cpath d='M18 13.3 12.7 8'/%3E%3C/svg%3E")}#reveal{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h1m8-9v1m8 8h1M5.6 5.6l.7.7m12.1-.7-.7.7'/%3E%3Cpath d='M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0-1 3a2 2 0 0 1-4 0a3.5 3.5 0 0 0-1-3'/%3E%3Cpath d='M9.7 17h4.6'/%3E%3C/svg%3E")}
+body.focus #msg{text-align:center;margin:14px auto 0;max-width:560px}
+body.focus .fstage #unlock,body.focus .fstage #tipnote{grid-column:3;grid-row:2;align-self:start;justify-self:center;margin-top:14px;position:relative;z-index:6;width:min(560px,92%);box-shadow:0 14px 40px -12px rgba(0,0,0,.45)}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(400px,88vw);background:var(--bg);border-right:1px solid var(--line);z-index:40;overflow:auto;padding:18px 22px 28px;transform:translateX(-102%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+#drawer.open{transform:none;visibility:visible;transition:transform .25s ease}
+#scrim{position:fixed;inset:0;background:rgba(8,14,13,.38);z-index:39;opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim.open{opacity:1;pointer-events:auto}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.dhead h2{margin:0;font-size:22px}
+#drawer .sets{gap:18px}#drawer .set{grid-template-columns:minmax(0,1fr)}
+#drawer .dfoot{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;display:grid;gap:8px}
+#drawer .note{margin:0}
+@media (prefers-reduced-motion:reduce){#drawer,#drawer.open,#scrim{transition:none}}
+@media(max-width:860px){
+  .fstage{grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px}
+  .fstage .fhead{grid-column:1/-1}
+  .fstage .panel{grid-column:1/-1;width:100%}
+  .fstage .factions{grid-column:1/-1;flex-wrap:wrap;gap:6px}   /* four buttons with Pencil: a second row on phones */
+  .fstage #prev{grid-column:1;grid-row:4}.fstage #next{grid-column:3;grid-row:4}
+  .fstage .nav{width:44px;height:44px}
+  .factions button{padding:0 12px}
+  body.focus #rules{grid-column:2;grid-row:4;align-self:center;justify-self:center;max-width:none;position:static;width:auto}
+  body.focus #rules:not([open]){visibility:visible;background:transparent;border-color:transparent;padding:0}
+  body.focus #rules[open]{grid-column:1/-1;grid-row:5;justify-self:stretch}
+  body.focus .fstage #unlock,body.focus .fstage #tipnote{grid-column:1/-1}
+  body.focus #board{max-height:76vh}
+  body.focus #title{font-size:27px}}
+@media(max-width:480px){.factions button{font-size:14px;padding:0 9px;gap:5px}.factions button::before{width:16px;height:16px}}
+
 /* Section intros: rendered charcoal videos (intro/section-N.mp4, made by tools/intro_render/render.py) */
 #intro{position:fixed;inset:0;z-index:50;background:#16140f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:1;transition:opacity .45s;cursor:pointer}
 #intro[hidden]{display:none}#intro.out{opacity:0}
@@ -990,6 +1057,7 @@ function drawBoard() {
   // pulsing glows on the start (until drawing begins) and then on the end (until solved); Eyes introduction only (26 Dec 2026)
   if (pulseOn()) s += `<circle id="pulse-start" class="pulse" cx="${sx}" cy="${sy}" r="25"/><circle id="pulse-end" class="pulse off" cx="${tx}" cy="${ty}" r="18"/>`;
   // the line
+  s += '<g id="pencil" pointer-events="none"></g>';   // pencil marks on grooves (focus layout), under the line
   s += `<g id="line" filter="url(#glow)"><circle id="startdot" cx="${sx}" cy="${sy}" r="25" fill="${'#f4f1e4'}" opacity="0"/><polyline id="poly" points="" fill="none" stroke="#f4f1e4" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   // Start and end marked on the first two panels of the game (26 Dec 2026, players did not see what to do), in the
   // style of teaching mockup D: a gold numbered badge with a line pointing at the circle (1, "Start here") and at
@@ -1042,6 +1110,82 @@ function drawBoard() {
   }
 }
 
+
+/* ---- Focus layout (31 Dec 2026, branch focus-layout): rearranges the page's own parts, so every handler keeps
+   working. Game page only (not the editor, not debug). ---- */
+const FOCUS = MODE === 'game' && !DEBUG;
+let placeFloat = () => {};   // the floating Next on phones (set by initFocus)
+function initFocus() {
+  if (!FOCUS) return;
+  document.body.classList.add('focus');
+  const el = (t, a, h) => { const e = document.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (h) e.innerHTML = h; return e; };
+  const svgI = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  // header: a menu button before the title
+  const menu = el('button', { id: 'menubtn', class: 'soundbtn', 'aria-label': 'Chapters and settings', 'aria-expanded': 'false', 'aria-controls': 'drawer', title: 'Chapters' }, svgI('<path d="M4 6h16M4 12h16M4 18h16"/>'));
+  document.querySelector('header .wrap').prepend(menu);
+  // above the board: chapter line, then title, dots and the (i) button
+  const wrap = document.querySelector('main .wrap'); wrap.classList.remove('stage');
+  const panel = wrap.querySelector('.panel');
+  const head = el('div', { class: 'fhead' }), trow = el('div', { class: 'ftitle' });
+  trow.append($('title'), $('pips')); head.append($('setname'), trow);
+  // the stage: Previous, board, Next; the buttons under the board; the rules card at the side; the unlock note on top
+  const stage = el('div', { class: 'fstage' }), acts = el('div', { class: 'factions' });
+  const prev = $('prev'), next = $('next');
+  prev.className = 'roundbtn nav'; prev.setAttribute('aria-label', 'Previous panel'); prev.title = 'Previous'; prev.innerHTML = svgI('<path d="M15 6l-6 6 6 6"/>');
+  next.className = 'roundbtn nav primary'; next.setAttribute('aria-label', 'Next panel'); next.title = 'Next (Enter after a solve)'; next.innerHTML = svgI('<path d="M9 6l6 6-6 6"/>');
+  const pen = el('button', { id: 'pencilbtn', 'aria-pressed': 'false', title: 'Pencil: mark grooves (P)' }, 'Pencil');
+  pen.onclick = () => setPencil(!pencilOn);
+  acts.append($('undo'), $('reset'), pen, $('reveal'));
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !document.body.classList.contains('achmode')) { e.preventDefault(); setPencil(!pencilOn); }
+  });
+  stage.append(head, prev, panel, next, acts, $('rules'), $('unlock'), $('tipnote'));
+  // Floating Next on phones (1 Jan 2027, user request): on a tall board the round Next button sits below the screen, so
+  // after a solve a gold round Next overlaps the right side of the board panel, level with the middle of the part of the
+  // panel in view. Only on phone widths, only after a solve, whenever the regular Next sits below the panel (shown even
+  // when that button is in view, user request the same day).
+  const flo = el('button', { id: 'nextfloat', class: 'roundbtn', 'aria-label': 'Next panel', title: 'Next' }, svgI('<path d="M9 6l6 6-6 6"/>'));
+  flo.onclick = () => $('next').click();
+  document.body.append(flo);
+  placeFloat = () => {
+    let show = narrow() && state === 'win' && !document.body.classList.contains('achmode') && !document.getElementById('drawer')?.classList.contains('open');
+    if (show) {
+      const nr = next.getBoundingClientRect(), pr = panel.getBoundingClientRect(), vh = window.innerHeight;
+      const top = Math.max(pr.top, 8), bot = Math.min(pr.bottom, vh - 8);
+      show = nr.top >= pr.bottom - 1 && bot - top > 70;   // the regular Next sits below the panel (in view or not)
+      if (show) { flo.style.top = ((top + bot) / 2) + 'px'; flo.style.right = Math.max(6, window.innerWidth - pr.right - 22) + 'px'; }
+    }
+    flo.classList.toggle('show', show); flo.tabIndex = show ? 0 : -1;
+  };
+  window.addEventListener('scroll', () => placeFloat(), { passive: true });
+  window.addEventListener('resize', () => placeFloat());
+  wrap.prepend(stage, $('msg'));
+  // the menu drawer: the chapter list, the note, achievements and the resets
+  const scrim = el('div', { id: 'scrim' });
+  const drawer = el('aside', { id: 'drawer', 'aria-label': 'Chapters and settings' });
+  const dh = el('div', { class: 'dhead' }, '<h2>Chapters</h2>');
+  const close = el('button', { class: 'roundbtn infobtn', 'aria-label': 'Close', title: 'Close (Esc)' }, svgI('<path d="M6 6l12 12M18 6 6 18"/>'));
+  dh.append(close);
+  const foot = el('div', { class: 'dfoot' });
+  foot.append(document.querySelector('.setsband .note'), $('achsum'), document.querySelector('#resetband .resets'));
+  drawer.append(dh, $('sets'), foot);
+  document.body.append(scrim, drawer);
+  let lastFocus = null;
+  const setDrawer = on => {
+    drawer.classList.toggle('open', on); scrim.classList.toggle('open', on); menu.setAttribute('aria-expanded', String(on));
+    if (on) { lastFocus = document.activeElement; const cur = drawer.querySelector('button[aria-current], button.cur') || close; setTimeout(() => cur.focus({ preventScroll: false }), 30); }
+    else if (lastFocus && lastFocus !== document.body) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  };
+  menu.onclick = () => setDrawer(!drawer.classList.contains('open'));
+  close.onclick = scrim.onclick = () => setDrawer(false);
+  drawer.addEventListener('click', e => { if (e.target.closest('button[data-i]')) setTimeout(() => { setDrawer(false); focusBoard(); }, 0); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) { e.preventDefault(); e.stopImmediatePropagation(); setDrawer(false); }
+  }, true);
+  window.UMBRA_DRAWER = setDrawer;
+}
+initFocus();
+
 let lockBad = new Set();
 // Where the start and end pulse: every panel of the Eyes introduction but its first (the ghost hand already shows the
 // line there; too busy), and the first panel of every other chapter, Story and Challenges (26 Dec 2026)
@@ -1056,8 +1200,49 @@ function pulseState() {
   ps.classList.toggle('off', path.length > 0 || state === 'win');
   pe.classList.toggle('off', !started);
 }
+// ---- Pencil marks on grooves (1 Jan 2027, focus-layout branch, user request): notes only, never checked. In pencil mode
+// (button or P) a tap on a groove cycles none -> line here (dashed) -> no line here (cross). Saved per panel, kept through
+// drawing, Undo and Clear of the line; removed when the panel is solved, or with Clear while in pencil mode. ----
+let pencilOn = false;
+let pencilAll = loadSaved('pencil', {}, v => v && typeof v === 'object' && !Array.isArray(v));
+const pencilMarks = () => (B && LEVELS[idx] ? pencilAll[LEVELS[idx].key] || {} : {});
+function pencilStore(m) {
+  const k = LEVELS[idx].key;
+  if (m && Object.keys(m).length) pencilAll[k] = m; else delete pencilAll[k];
+  storeSaved('pencil', pencilAll);
+}
+function drawPencil() {
+  const g = svg.querySelector('#pencil'); if (!g) return;
+  let s = '';
+  for (const [k, v] of Object.entries(pencilMarks())) {
+    const [a, b] = k.split('|').map(parse), [x1, y1] = P(a), [x2, y2] = P(b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    if (v === 1) s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="pline"/>`;
+    else if (v === 2) s += `<g class="pcross"><line x1="${mx - 11}" y1="${my - 11}" x2="${mx + 11}" y2="${my + 11}"/><line x1="${mx - 11}" y1="${my + 11}" x2="${mx + 11}" y2="${my - 11}"/></g>`;
+  }
+  g.innerHTML = s;
+}
+function pencilAt(p) {   // the groove nearest the press, if close enough (not breaks or filters, which the line never uses)
+  let best = null, bd = 30;
+  const tryE = (a, b) => {
+    const k = ek(a, b); if (B.gaps.has(k) || B.filters.has(k)) return;
+    const A = P(a), Bp = P(b), vx = Bp[0] - A[0], vy = Bp[1] - A[1], L2 = vx * vx + vy * vy || 1;
+    const t = Math.max(0, Math.min(1, ((p[0] - A[0]) * vx + (p[1] - A[1]) * vy) / L2)), d = dist(p, [A[0] + t * vx, A[1] + t * vy]);
+    if (d < bd && t > .12 && t < .88) { bd = d; best = k; }
+  };
+  for (let x = 0; x <= B.w; x++) for (let y = 0; y < B.h; y++) tryE([x, y], [x, y + 1]);
+  for (let y = 0; y <= B.h; y++) for (let x = 0; x < B.w; x++) tryE([x, y], [x + 1, y]);
+  if (!best) return false;
+  const m = { ...pencilMarks() }; m[best] = ((m[best] || 0) + 1) % 3; if (!m[best]) delete m[best];
+  pencilStore(m); drawPencil(); return true;
+}
+function setPencil(on) {
+  pencilOn = on; document.body.classList.toggle('pencilmode', on);
+  const b = document.getElementById('pencilbtn'); if (b) b.setAttribute('aria-pressed', String(on));
+  const r = $('reset'); if (r && FOCUS) { r.textContent = on ? 'Clear pencil' : 'Clear'; r.title = on ? 'Remove the pencil marks on this panel' : 'Clear the line (Esc)'; }
+  update();
+}
 function update() {
-  pulseState();
+  pulseState(); drawPencil(); placeFloat();
   const walls = pathWalls(path);
   const { cols } = lighting(B, walls);
   for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
@@ -1081,7 +1266,7 @@ function update() {
   $('startdot').setAttribute('opacity', path.length ? 1 : 0);
   $('line').setAttribute('opacity', state === 'fail' ? .75 : 1);
   $('undo').disabled = path.length < 2 || state === 'win';
-  $('reset').disabled = !path.length;
+  $('reset').disabled = pencilOn ? !Object.keys(pencilMarks()).length : !path.length;
 }
 
 /* ---------- drawing ---------- */
@@ -1097,7 +1282,7 @@ function panelGlow(kind) {
 }
 function touch() { if (state !== 'idle') { state = 'idle'; clearBad(); setMsg('Keep going: reach the end to check.'); } }
 
-function begin() { path = [B.start]; visited = new Set([nk(B.start)]); tip = null; touch(); state = 'idle'; clearBad(); setMsg('Keep going: reach the end to check.'); }
+function begin() { cuts = []; path = [B.start]; visited = new Set([nk(B.start)]); tip = null; touch(); state = 'idle'; clearBad(); setMsg('Keep going: reach the end to check.'); }
 
 function step(n) {
   const prev = path[path.length - 2];
@@ -1466,7 +1651,7 @@ function check() {
     svg.classList.add('win-pulse'); panelGlow('w');
     
     const openBefore = storyOpenSet();
-    solved.add(LEVELS[idx].key); save(); showModes();
+    solved.add(LEVELS[idx].key); save(); showModes(); if (Object.keys(pencilMarks()).length) { pencilStore({}); drawPencil(); }
     setMsg(idx !== inMode().slice(-1)[0] ? 'Solved. The light falls exactly where it should.' : 'Solved, and that was the last panel. Well played.', 'win');
     requestAnimationFrame(rippleShadows);
     renderSets();
@@ -1490,8 +1675,10 @@ function check() {
 svg.addEventListener('pointerdown', e => {
   if (!B) return;
   const p = svgPt(e);
+  if (pencilOn) { if (pencilAt(p)) { e.preventDefault(); update(); } return; }   // pencil mode: marks only, no drawing
   if (dist(p, P(B.start)) < 42) { begin(); drawing = true; }
   else if (path.length && state !== 'win' && dist(p, P(path[path.length - 1])) < 42) { touch(); drawing = true; }
+  else if (cutAt(p)) drawing = true;   // grabbed the line in the middle: cut there and draw on
   else return;
   svg.setPointerCapture(e.pointerId);
   e.preventDefault();
@@ -1568,8 +1755,39 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); nextVia = 'enter'; $('next').click();
 });
 
-function undo() { if (path.length > 1 && state !== 'win') { touch(); achClean = false; lastFail = ''; visited.delete(nk(path.pop())); update(); } }
-function reset() { lastFail = ''; if (path.length > 1) achClean = false; if (achRevealed) achRevealCleared = true; path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
+// Cutting the line (1 Jan 2027, focus-layout branch, user's pick 3): press anywhere on the line and drag; everything
+// after the nearest corner is cut off and you draw on from there. Undo steps back through what was drawn after the cut,
+// and at the cut point it brings the cut piece back in one step.
+let cuts = [];   // { len, sig, rest }: path length and keys at the cut, and the piece that was cut off
+const pathSig = q => q.map(nk).join(' ');
+function cutAt(p) {
+  if (!B || state === 'win' || path.length < 3) return false;
+  let best = -1, bd = Infinity;
+  const consider = (i, d) => { if (i >= 1 && i <= path.length - 2 && d < bd) { bd = d; best = i; } };
+  for (let i = 1; i < path.length - 1; i++) { const d = dist(p, P(path[i])); if (d < 42) consider(i, d); }
+  if (best < 0) for (let j = 0; j < path.length - 1; j++) {   // on a stretch between two corners: the nearer corner
+    const a = P(path[j]), b = P(path[j + 1]), vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1;
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2));
+    if (dist(p, [a[0] + t * vx, a[1] + t * vy]) < 30) consider(t < .5 ? j : j + 1, dist(p, P(path[t < .5 ? j : j + 1])));
+  }
+  if (best < 0) return false;
+  const keep = path.slice(0, best + 1);
+  cuts.push({ len: keep.length, sig: pathSig(keep), rest: path.slice(best + 1) });
+  path = keep; visited = new Set(path.map(nk)); tip = null; achClean = false; lastFail = '';
+  touch(); return true;
+}
+function undo() {
+  if (path.length < 1 || state === 'win') return;
+  while (cuts.length && (cuts[cuts.length - 1].len > path.length || (cuts[cuts.length - 1].len === path.length && cuts[cuts.length - 1].sig !== pathSig(path)))) cuts.pop();   // stale cuts
+  const top = cuts[cuts.length - 1];
+  if (top && top.len === path.length) {   // back at the cut point: restore the cut piece
+    cuts.pop(); path = path.concat(top.rest); visited = new Set(path.map(nk)); tip = null; touch();
+    if (same(path[path.length - 1], B.end)) { lastFail = pathSig(path); check(); } else update();   // a restored full line is checked again, quietly
+    return;
+  }
+  if (path.length > 1) { touch(); achClean = false; lastFail = ''; visited.delete(nk(path.pop())); update(); }
+}
+function reset() { cuts = []; lastFail = ''; if (path.length > 1) achClean = false; if (achRevealed) achRevealCleared = true; path = []; visited = new Set(); tip = null; state = 'idle'; clearBad(); setMsg('Start at the circle.'); update(); }
 $('undo').onclick = undo;
 // Clear (button or key) hands the keyboard back to the board, so the arrow keys work at once
 // Last input: a tap, click or pen hides the board's focus ring, a key brings it back (31 Dec 2026)
@@ -1578,7 +1796,7 @@ document.addEventListener('pointerdown', () => { document.documentElement.datase
 // hides it, since the line itself shows where the player is. Buttons keep their own focus outline.
 document.addEventListener('keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) document.documentElement.dataset.input = e.key === 'Tab' ? 'keyboard' : 'keys'; }, true);
 const focusBoard = () => { try { svg.focus({ preventScroll: true }); } catch (e) { svg.focus(); } };
-$('reset').onclick = () => { reset(); focusBoard(); };
+$('reset').onclick = () => { if (pencilOn) { pencilStore({}); update(); return; } reset(); focusBoard(); };   // in pencil mode Clear removes the pencil marks
 document.addEventListener('keydown', e => {
   if (!isClear(e) || e.target === svg || e.defaultPrevented) return;
   if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
@@ -1591,7 +1809,7 @@ $('reveal').onclick = () => {
   revealArmed = false; $('reveal').textContent = 'Show answer';
   if (!(B.L.solution || []).length) { setMsg('This puzzle was saved without an answer.'); return; }
   achPeek(LEVELS[idx]); achRevealed = true; achRevealCleared = false;
-  path = solutionPath(B); visited = new Set(path.map(nk)); state = 'idle'; clearBad(); tip = null;
+  path = solutionPath(B); visited = new Set(path.map(nk)); state = 'idle'; clearBad(); tip = null; cuts = [];
   update(); setMsg('Here is one line that works. Lines that differ only along the outer edge cast the same shadows, so they count too.');
 };
 // Next / Previous stay inside the current mode (Story or Challenges).
@@ -2041,7 +2259,7 @@ function load(i) {
   B = buildLevel(Lv);
   COLOURPANEL = Lv.lamps.some(l => l[2] !== 'W') || Lv.targets.length > 0 || (Lv.filters || []).length > 0 ||
                 (Lv.cpools || []).length > 0 || (Lv.locks || []).some(l => l[2] !== 'W');
-  path = []; visited = new Set(); tip = null; state = 'idle';
+  path = []; visited = new Set(); tip = null; state = 'idle'; cuts = [];
   clearBad();   // drops the solved panel's glow, or the new board would flash as if solved
   drawBoard(); update();
   const part = Lv.group === 'create' ? '' : Lv.group === 'challenges' || Lv.group === 'homage' ? TEXT.sections[Lv.group] + ' · ' : POOL[Lv.si].part ? `Part ${POOL[Lv.si].part} · ` : '';
@@ -2050,7 +2268,7 @@ function load(i) {
   $('title').textContent = Lv.group === 'create' ? 'Your panel' : named ? Lv.title : `${Lv.set} ${Lv.li + 1}`;
   // Difficulty: 1-5 dots from the solver's weighted effort (see DIFFICULTY_BANDS in umbra/core.py).
   const dots = Lv.difficulty || 1;
-  $('pips').innerHTML = 'Difficulty ' + [1, 2, 3, 4, 5].map(t => `<i class="${t <= dots ? 'on' : ''}"></i>`).join('');
+  $('pips').innerHTML = '<span class="pipword">Difficulty </span>' + [1, 2, 3, 4, 5].map(t => `<i class="${t <= dots ? 'on' : ''}"></i>`).join('');
   $('pips').setAttribute('aria-label', `Difficulty ${dots} of 5`);
   if (DEBUG) showCalc(Lv);
   $('rulelist').innerHTML = rulesFor(Lv);
