@@ -265,6 +265,11 @@ body.focus #board{max-height:max(300px,calc(100vh - 385px))}   /* leaves room fo
 .factions button{white-space:nowrap}
 .factions button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pencilbtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E")}
+#pencilbtn[hidden]{display:none}
+/* the Pencil button's first appearance (2 Jan 2027): a gold glow until it is pressed or another panel loads */
+#pencilbtn.newglow{border-color:#e0b04a;animation:pennew 1.6s ease-in-out infinite}
+@keyframes pennew{0%,100%{box-shadow:0 0 0 0 rgba(255,217,138,.0)}50%{box-shadow:0 0 0 4px rgba(255,217,138,.55),0 0 22px 4px rgba(255,200,90,.55)}}
+@media (prefers-reduced-motion:reduce){#pencilbtn.newglow{animation:none;box-shadow:0 0 0 3px rgba(255,217,138,.7)}}
 #board .pline{stroke:#d8cfb2;stroke-width:7;stroke-dasharray:11 9;stroke-linecap:round}
 #board .pcross line{stroke:#d8cfb2;stroke-width:5.5;stroke-linecap:round}   /* pencil colour, not coral: coral belongs to rival clues */
 body.pencilmode #board{cursor:crosshair}
@@ -354,7 +359,7 @@ body.focus .fstage #unlock,body.focus .fstage #tipnote{grid-column:3;grid-row:2;
     <p id="msg" aria-live="polite"></p>
     <div id="unlock" class="unlock" hidden aria-live="polite"><p><i class="lamp on" aria-hidden="true"></i><b id="ul-lit"></b> <span id="ul-open"></span></p>
       <div class="ulbtns"><button id="ul-go" class="primary"></button><button id="ul-stay"></button></div></div>
-    <div id="tipnote" class="unlock tipnote" hidden aria-live="polite"><p><b>Tip:</b> <span id="tip-text"></span></p>
+    <div id="tipnote" class="unlock tipnote" hidden aria-live="polite"><p><b id="tip-lead">Tip:</b> <span id="tip-text"></span></p>
       <div class="ulbtns"><button id="tip-ok" class="primary">Got it</button></div></div>
     <div class="btns">
       <button id="undo" title="Backspace">Undo</button>
@@ -1138,11 +1143,11 @@ function initFocus() {
   const prev = $('prev'), next = $('next');
   prev.className = 'roundbtn nav'; prev.setAttribute('aria-label', 'Previous panel'); prev.title = 'Previous'; prev.innerHTML = svgI('<path d="M15 6l-6 6 6 6"/>');
   next.className = 'roundbtn nav primary'; next.setAttribute('aria-label', 'Next panel'); next.title = 'Next (Enter after a solve)'; next.innerHTML = svgI('<path d="M9 6l6 6-6 6"/>');
-  const pen = el('button', { id: 'pencilbtn', 'aria-pressed': 'false', title: 'Pencil: mark grooves (P)' }, 'Pencil');
-  pen.onclick = () => setPencil(!pencilOn);
+  const pen = el('button', { id: 'pencilbtn', 'aria-pressed': 'false', title: 'Pencil: mark grooves (P)', hidden: '' }, 'Pencil');   // shown once unlocked (pencilSync)
+  pen.onclick = () => { pen.classList.remove('newglow'); setPencil(!pencilOn); };
   acts.append($('undo'), $('reset'), pen, $('reveal'));
   document.addEventListener('keydown', e => {
-    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !document.body.classList.contains('achmode')) { e.preventDefault(); setPencil(!pencilOn); }
+    if ((e.key === 'p' || e.key === 'P') && !pen.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !document.body.classList.contains('achmode')) { e.preventDefault(); setPencil(!pencilOn); }
   });
   stage.append(head, prev, panel, next, acts, $('rules'), $('unlock'), $('tipnote'));
   // Floating Next on phones (1 Jan 2027, user request): on a tall board the round Next button sits below the screen, so
@@ -1662,6 +1667,7 @@ function check() {
     requestAnimationFrame(rippleShadows);
     renderSets();
     announceUnlock(openBefore);
+    setTimeout(pencilReveal, 700);   // unlocks after the first solve in a regular Penumbra chapter
     playSound('sparkle');
     achOnSolve(LEVELS[idx]);
   } else {
@@ -1844,6 +1850,7 @@ function tipAfterNext(via, wasWin) {
   if (++nextRun < 3) return;
   setTimeout(() => {   // after the new panel, its film or section card have had their turn
     if (tipsSeen.next || tipBusy()) return;   // try again on the next press
+    $('tip-lead').textContent = 'Tip:';
     $('tip-text').textContent = nextPtr === 'touch' || nextPtr === 'pen'
       ? 'After you solve a panel, you can also swipe left across the board to go to the next one.'
       : 'After you solve a panel, you can also press Enter to go to the next one.';
@@ -1857,9 +1864,36 @@ function tipArrows() {
   if (tipsSeen.arrows || MODE !== 'game' || DEBUG || curMode === 'create' || (tipsSeen.solves || 0) < 4) return;
   if (nextPtr !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (tipBusy() || !$('tipnote').hidden || state === 'win' || path.length) return;
+  $('tip-lead').textContent = 'Tip:';
   $('tip-text').textContent = 'You can also draw the line with the arrow keys: each press moves it one step from the circle, and Backspace takes a step back.';
   $('tipnote').hidden = false; tipsSeen.arrows = 'shown'; storeSaved('tips', tipsSeen);
 }
+// Pencil unlock (2 Jan 2027, user request): the Pencil button is hidden until the player has solved any panel of a
+// regular (not introduction) Penumbra chapter. The first time it shows it glows, and an info note explains it (the tip
+// note, with its own title). If another note, the section card, a film, the trophy page or the menu is in the way, both
+// wait for the next panel. The debug build always shows it. Reset progress hides it again (solved panels and tips go).
+const pencilUnlocked = () => DEBUG || LEVELS.some(L => POOL[L.si] && POOL[L.si].sec === 'puzzles' && !POOL[L.si].tag && solved.has(L.key));
+function pencilSync() {   // on every panel: show it quietly when it was unlocked and introduced before; end the first glow
+  const pen = document.getElementById('pencilbtn'); if (!pen) return;
+  pen.classList.remove('newglow');
+  if (pen.hidden && (DEBUG || (tipsSeen.pencil && pencilUnlocked()))) pen.hidden = false;
+}
+function pencilReveal() {
+  const pen = document.getElementById('pencilbtn');
+  if (!pen || !pen.hidden || tipsSeen.pencil || MODE !== 'game' || DEBUG || curMode === 'create' || !pencilUnlocked()) return;
+  if (tipBusy() || !$('tipnote').hidden) return;   // try again on the next panel or solve
+  pen.hidden = false; pen.classList.add('newglow');
+  const touch = nextPtr === 'touch' || nextPtr === 'pen';
+  $('tip-lead').textContent = 'New: Pencil.';
+  $('tip-text').textContent = `Turn it on to make notes on the grooves while you think: ${touch ? 'tap' : 'click'} a groove once for a dashed line, again for a cross (no line here), and a third time to clear it. ` +
+    `Pencil marks are not your line: turn Pencil off to draw. Clear pencil removes all marks, and they go by themselves when you solve the panel.${touch ? '' : ' P turns Pencil on and off.'}`;
+  $('tipnote').hidden = false; tipsSeen.pencil = 'shown'; storeSaved('tips', tipsSeen);
+}
+// Enter closes the tip note (2 Jan 2027, user request), before any other use of Enter (such as Next after a solve)
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || $('tipnote').hidden || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); $('tip-ok').click();
+}, true);
 $('tip-ok').onclick = () => { $('tipnote').hidden = true; focusBoard(); };
 $('next').onclick = () => {
   const via = nextVia, wasWin = state === 'win'; nextVia = null;
@@ -2298,7 +2332,8 @@ function load(i) {
     setMsg('Debug: the answer is drawn. Clear to play it yourself.');
   }
   if (Lv.group !== 'create' && location.hash !== '#l' + (i + 1)) history.replaceState(null, '', '#l' + (i + 1));
-  if (MODE === 'game') setTimeout(tipArrows, 450);   // after the Next tip, film or section card have had their turn
+  pencilSync();
+  if (MODE === 'game') setTimeout(() => { pencilReveal(); tipArrows(); }, 450);   // after the Next tip, film or section card have had their turn
   if (MODE === 'game' && Lv.group !== 'create') { lastSeen[modeOf(Lv)] = { key: Lv.key, at: i + 1 }; storeSaved('last', lastSeen); }
   if (MODE === 'game' && !DEBUG && i === LEVELS.findIndex(L => L.group === 'learn') && !solved.has(Lv.key)) startGhost();
   // First Light's film waits for its first regular chapter (Eyes), after the Eyes introduction (26 Dec 2026)
