@@ -6,6 +6,9 @@
 <title>Umbra: Draw the Dark</title>
 <meta name="description" content="Umbra: Draw the Dark is a line puzzle inspired by The Witness and Nikoli logic puzzles. Cast shadows by drawing one line from the circle to the end. It contains 1,263 puzzles, from introduction puzzles to the final eclipse. Play it for free in your browser.">
 <meta name="theme-color" content="#0c1312">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Umbra">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1312'/%3E%3Cg stroke='%23ffdfa6' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='14' fill='%230e1716' stroke='%23f4f1e4' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23ffdfa6'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Umbra: Draw the Dark">
@@ -2071,5 +2074,6 @@ if (MODE === 'game' && location.hash && LEVELS[first] && modeOf(LEVELS[first]) !
 if (ACH_ON) { if (achFirstRun || ACH_ALL) achCheck(true); else achRender(); }   // first start with achievements: give earned ones quietly
 }
 </script>
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+{
+ "id": "./",
+ "name": "Umbra: Draw the Dark",
+ "short_name": "Umbra",
+ "description": "A logic puzzle of light and shadow. Cast shadows by drawing one line from the circle to the end.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0c1312",
+ "theme_color": "#0c1312",
+ "lang": "en",
+ "dir": "ltr",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
